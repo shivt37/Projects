@@ -393,7 +393,7 @@ textarea{font-family:var(--mono);font-size:12px;line-height:1.5;resize:vertical;
   height:20px;padding:0 6px;font-size:10px;border-radius:4px;color:var(--muted);
 }
 /* Ensure Coloris popup sits above modals and stays inside viewport */
-.clr-picker{z-index:500!important;max-width:calc(100vw - 16px)!important}
+.clr-picker{z-index:500!important;max-width:calc(100vw - 16px)!important;-webkit-user-select:none!important;user-select:none!important}
 
 /* ---- Live Preview Stage ---- */
 .preview-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;align-items:center;margin-bottom:8px}
@@ -2007,6 +2007,11 @@ document.addEventListener('click', e => {
 
 /* ---- Coloris Initialization ---- */
 let COLORIS_INITED = false;
+function installColorisDragGuards(){
+  if(window.__colorisDragGuards)return;
+  window.__colorisDragGuards=true;
+  document.addEventListener('mousedown',e=>{if(e.target.closest?.('.clr-gradient,.clr-marker'))e.preventDefault();},true);
+}
 function initColoris(themeMode) {
   if (typeof window.Coloris !== 'function') {
     /* Graceful fallback if Coloris CDN is offline: convert triggers to native color pickers */
@@ -2024,6 +2029,7 @@ function initColoris(themeMode) {
     window.Coloris.init();
     COLORIS_INITED = true;
   }
+  installColorisDragGuards();
   window.Coloris({
     el: '[data-coloris]',
     wrap: false,
