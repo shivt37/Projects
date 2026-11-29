@@ -455,13 +455,13 @@ body.glass .chip{
 
 /* ---- Sidebar Tools Tabs ---- */
 .tabs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:3px;
+  display:flex;flex-wrap:wrap;gap:3px;
   padding:3px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);
   margin-bottom:12px;
 }
 .tab-btn{
-  height:28px;border:0;border-radius:6px;background:transparent;
-  color:var(--muted);font-size:11.5px;font-weight:600;padding:0 6px;
+  flex:1 1 auto;height:28px;border:0;border-radius:6px;background:transparent;
+  color:var(--muted);font-size:11px;font-weight:600;padding:0 7px;white-space:nowrap;
 }
 .tab-btn:hover{color:var(--text);background:transparent}
 .tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18),var(--highlight)}
@@ -923,6 +923,137 @@ body.modal-open{overflow:hidden!important;touch-action:none}
   .card-actions button.ib{width:26px;height:26px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ---- The Color API, Smart Preset Generator & Color Lab ---- */
+.spg-card{
+  display:flex;flex-direction:column;gap:8px;padding:10px;
+  border-radius:var(--r-md);background:var(--surface-2);
+  border:1px solid var(--border);box-shadow:var(--highlight);
+}
+.spg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.spg-title{font-size:12px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+.spg-badge{
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:99px;
+  background:var(--accent-soft);color:var(--accent-text,var(--accent));
+  border:1px solid var(--border);white-space:nowrap;
+}
+.spg-preview{
+  display:flex;flex-direction:column;gap:6px;
+  padding:8px 9px;border-radius:8px;background:#13131A;border:1px solid rgba(255,255,255,.08);
+}
+.spg-preview.is-light{background:#ECEEF3;border-color:rgba(0,0,0,.09)}
+.spg-preview-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.spg-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.spg-palette-dots{display:flex;align-items:center;gap:4px}
+.spg-palette-dot{width:11px;height:11px;border-radius:99px;border:1px solid rgba(255,255,255,.22);display:inline-block}
+.spg-preview.is-light .spg-palette-dot{border-color:rgba(0,0,0,.18)}
+.spg-name-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center}
+.spg-name-input{
+  height:28px;padding:0 8px;font-size:11.5px;font-weight:600;border-radius:6px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text);min-width:0;width:100%;
+}
+.spg-hist-btn{
+  width:28px;height:28px;padding:0;font-size:12px;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.spg-row-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.spg-seed-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.spg-lock{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);cursor:pointer;padding-bottom:6px;user-select:none;white-space:nowrap}
+.spg-lock input{accent-color:var(--accent)}
+.tools-details summary .panel-title{white-space:nowrap;flex:none}
+.spg-actions{display:flex;flex-wrap:wrap;gap:6px}
+.spg-actions button{flex:1 1 88px;font-size:11.5px;padding:6px 8px;height:30px;white-space:nowrap}
+.spg-actions #spg-gen{flex:1.3 1 110px}
+.preset-card{position:relative;cursor:pointer;user-select:none}
+.preset-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%}
+.preset-card-meta{display:inline-flex;align-items:center;gap:4px;flex:none}
+.preset-custom-tag{
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;
+  padding:1px 5px;border-radius:99px;background:var(--accent-soft);color:var(--accent-text,var(--accent));
+  flex:none;
+}
+.preset-del-btn{
+  width:18px;height:18px;border-radius:99px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;line-height:1;padding:0;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);cursor:pointer;opacity:.85;
+}
+.preset-del-btn:hover{opacity:1;color:#fff;background:var(--danger,#dc2626);border-color:transparent}
+.cl-section{
+  display:flex;flex-direction:column;gap:8px;padding:10px;
+  border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--border);
+}
+.cl-section-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cl-section-head strong{font-size:12px;color:var(--text)}
+.cl-section-head small{font-size:10.5px;color:var(--muted)}
+.cl-seed-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:end}
+.cl-seed-row button{height:30px;padding:0 10px;font-size:11.5px;white-space:nowrap}
+.cl-swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;transition:opacity .15s ease}
+.cl-swatches.is-loading{opacity:.5;pointer-events:none}
+@keyframes clFlash{0%{transform:scale(.97);opacity:.65}100%{transform:scale(1);opacity:1}}
+.cl-swatches.just-refreshed{animation:clFlash .22s ease}
+.cl-swatch-chip{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 3px;
+  border-radius:7px;border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;transition:transform .12s ease,border-color .12s ease;min-width:0;
+}
+.cl-swatch-chip:hover{transform:translateY(-1px);border-color:var(--accent)}
+.cl-swatch-dot{width:100%;height:20px;border-radius:5px;border:1px solid rgba(128,128,128,.25)}
+.cl-swatch-hex{font-size:9.5px;font-family:var(--mono);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cl-contrast-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);
+}
+.cl-contrast-bar strong{font-size:12px;display:block}
+.cl-contrast-bar small{font-size:11px;color:var(--muted)}
+.badge-color-tools{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);
+}
+.badge-color-btns{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.badge-color-btns button{height:26px;padding:0 9px;font-size:11px}
+.badge-color-name{
+  font-size:11px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;
+  padding:2px 8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);
+}
+.badge-color-dot{width:9px;height:9px;border-radius:99px;border:1px solid rgba(128,128,128,.35);display:inline-block}
+.clr-companion-bar{
+  margin-top:7px;padding:8px;border-radius:var(--r-md);
+  background:var(--surface-2);border:1px solid var(--border);
+  display:flex;flex-direction:column;gap:7px;
+}
+.clr-companion-bar[hidden]{display:none}
+.clr-companion-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.clr-companion-controls .field span{font-size:10.5px}
+.clr-companion-controls select{height:26px;font-size:11px;padding:0 6px}
+.clr-companion-swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.clr-companion-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 3px;
+  border-radius:6px;border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;min-width:0;
+}
+.clr-companion-btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.clr-companion-btn .dot{width:100%;height:16px;border-radius:4px;border:1px solid rgba(128,128,128,.25)}
+.clr-companion-btn .lbl{font-size:9px;font-family:var(--mono);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:560px){
+  .spg-row-2,.clr-companion-controls{grid-template-columns:1fr}
+}
+
+
+/* ---- Scannable Notes Cards ---- */
+.notes-stack{display:flex;flex-direction:column;gap:8px}
+.note-sec{
+  padding:8px 10px;border-radius:var(--r-md);
+  background:var(--surface-2);border:1px solid var(--border);
+  font-size:11.5px;line-height:1.45;color:var(--muted);
+}
+.note-sec-title{
+  font-size:11.5px;font-weight:700;color:var(--text);
+  margin-bottom:5px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+}
+.note-list{margin:0;padding-left:14px;display:flex;flex-direction:column;gap:3px}
+.note-list li{margin:0}
+.note-list b{color:var(--text);font-weight:600}
 </style>
 </head>
 <body>
@@ -1075,12 +1206,14 @@ body.modal-open{overflow:hidden!important;touch-action:none}
         <details class="tools-details" id="tools-details">
           <summary>
             <span class="panel-title"><span data-ic="sparkle"></span> Studio Tools</span>
-            <span class="tools-sub">Presets · Global SVG · Notes</span>
+            <span class="tools-sub">Presets · Smart Preset · Color Lab · Global SVG · Notes</span>
             <span class="chev" data-ic="chev"></span>
           </summary>
           <div class="tools-details-body">
         <div class="tabs" role="tablist">
           <button class="tab-btn active" type="button" role="tab" data-tab="presets" aria-selected="true">Style Presets</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="smartgen" aria-selected="false">Smart Preset</button>
+          <button class="tab-btn" type="button" role="tab" data-tab="colorlab" aria-selected="false">Color Lab</button>
           <button class="tab-btn" type="button" role="tab" data-tab="svg" aria-selected="false">Global SVG</button>
           <button class="tab-btn" type="button" role="tab" data-tab="notes" aria-selected="false">Notes</button>
         </div>
@@ -1100,6 +1233,231 @@ body.modal-open{overflow:hidden!important;touch-action:none}
             <button id="apply" class="pri" type="button">Apply</button>
           </div>
           <p class="hint" style="font-size:11px">Applies fill, border, and SVG artwork color in a single undoable step.</p>
+        </div>
+
+        <!-- Tab 2: Smart Preset Generator -->
+        <div class="tab-pane" id="tab-smartgen" role="tabpanel">
+          <div class="preset-target-row">
+            <span>Palette target</span>
+            <div class="seg" role="group" aria-label="Smart preset target theme">
+              <button type="button" id="spg-pt-dark" class="active" data-pt="D">Dark UI</button>
+              <button type="button" id="spg-pt-light" data-pt="L">Light UI</button>
+            </div>
+          </div>
+          <div class="spg-card" id="spg-card">
+            <div class="spg-head">
+              <span class="spg-title">Smart Preset Generator</span>
+              <span class="spg-badge" id="spg-src">The Color API</span>
+            </div>
+            <div class="spg-preview" id="spg-preview">
+              <div class="spg-preview-top">
+                <div class="spg-pills" id="spg-pills"></div>
+                <div class="spg-palette-dots" id="spg-palette-dots" aria-label="Generated harmony palette"></div>
+              </div>
+            </div>
+            <div class="spg-name-row">
+              <input type="text" class="spg-name-input" id="spg-name-input" value="" placeholder="Preset name (auto-named by API)" aria-label="Generated preset name" spellcheck="false">
+              <button type="button" class="spg-hist-btn" id="spg-prev" title="Previous generated preset" aria-label="Previous generated preset" disabled>←</button>
+              <button type="button" class="spg-hist-btn" id="spg-next" title="Next generated preset" aria-label="Next generated preset" disabled>→</button>
+            </div>
+            <div class="spg-seed-row">
+              <div class="field">
+                <span>Seed color (HEX)</span>
+                <div class="color-control" id="spg-seed-wrap">
+                  <div class="clr-swatch-box"><button type="button" class="clr-swatch-btn" aria-label="Pick seed color"></button><span class="clr-swatch-fill" style="background:#24B1E0"></span><input type="text" class="clr-trigger" id="spg-seed-picker" data-coloris inputmode="none" tabindex="-1" value="#24b1e0ff" aria-label="Smart preset seed color picker"></div>
+                  <input type="text" class="argb-hex" id="spg-seed-hex" value="#24B1E0" spellcheck="false" aria-label="Smart preset seed hex">
+                </div>
+              </div>
+              <label class="spg-lock" title="Keep this seed color when generating new harmonies"><input type="checkbox" id="spg-lock"> Lock seed</label>
+            </div>
+            <div class="spg-row-2">
+              <div class="field">
+                <span>Harmony mode</span>
+                <select id="spg-mode" aria-label="Smart preset harmony mode">
+                  <option value="auto">Auto (Smart Mix)</option>
+                  <option value="analogic">Analogic</option>
+                  <option value="triad">Triad</option>
+                  <option value="quad">Quad</option>
+                  <option value="complement">Complement</option>
+                  <option value="analogic-complement">Analogic Complement</option>
+                  <option value="monochrome-dark">Monochrome Dark</option>
+                  <option value="monochrome-light">Monochrome Light</option>
+                  <option value="monochrome">Monochrome</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>Badge finish</span>
+                <select id="spg-finish" aria-label="Smart preset finish">
+                  <option value="auto">Auto Finish</option>
+                  <option value="filled-border">Tinted Pill</option>
+                  <option value="glass">Liquid Glass</option>
+                  <option value="neon">Neon Obsidian</option>
+                  <option value="solid">Deep Solid</option>
+                  <option value="duotone">Duotone Split</option>
+                  <option value="matte">Soft Matte</option>
+                  <option value="luxe">Cinema Gold-Trim</option>
+                  <option value="outline">Crisp Outline</option>
+                </select>
+              </div>
+            </div>
+            <div class="spg-row-2">
+              <div class="field">
+                <span>SVG / Text color</span>
+                <select id="spg-svg-mode" aria-label="Smart preset SVG color mode">
+                  <option value="uniform">Uniform (White / Dark)</option>
+                  <option value="keep">Keep Current SVG</option>
+                  <option value="tinted">Accent Tinted</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>Shading</span>
+                <select id="spg-shading" aria-label="Smart preset shading mode">
+                  <option value="flat">Flat (No Hierarchy)</option>
+                  <option value="ranked">Ranked Groups Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="spg-row-2">
+              <div class="field">
+                <span>Color spread</span>
+                <select id="spg-spread" aria-label="Smart preset color spread">
+                  <option value="per-group">Per-Group Harmony</option>
+                  <option value="unified">Unified Pack</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>Apply target scope</span>
+                <select id="spg-scope" aria-label="Smart preset apply scope"></select>
+              </div>
+            </div>
+            <div class="spg-actions">
+              <button type="button" class="pri" id="spg-gen">Generate New</button>
+              <button type="button" id="spg-save" disabled>Save Preset</button>
+              <button type="button" id="spg-apply-now" disabled>Apply Now</button>
+            </div>
+          </div>
+          <p class="hint" style="font-size:11px">Saved presets appear at the top of <b>Style Presets</b> and in every badge's <b>Quick preset</b> menu.</p>
+        </div>
+
+        <!-- Tab 3: Color Lab (The Color API Tools) -->
+        <div class="tab-pane" id="tab-colorlab" role="tabpanel">
+          <div class="preset-target-row">
+            <span>Palette target</span>
+            <div class="seg" role="group" aria-label="Color Lab target theme">
+              <button type="button" id="cl-pt-dark" class="active" data-pt="D">Dark UI</button>
+              <button type="button" id="cl-pt-light" data-pt="L">Light UI</button>
+            </div>
+          </div>
+          <div class="cl-section">
+            <div class="cl-section-head">
+              <strong>1-Click Pack Theme Generator</strong>
+              <small id="cl-seed-name">Cerulean · #24B1E0</small>
+            </div>
+            <div class="spg-preview" id="cl-preview">
+              <div class="spg-preview-top">
+                <div class="spg-pills" id="cl-pills"></div>
+              </div>
+            </div>
+            <div class="cl-seed-row">
+              <div class="field">
+                <span>Seed color (HEX)</span>
+                <div class="color-control" id="cl-seed-wrap">
+                  <div class="clr-swatch-box"><button type="button" class="clr-swatch-btn" aria-label="Pick Color Lab seed"></button><span class="clr-swatch-fill" style="background:#24B1E0"></span><input type="text" class="clr-trigger" id="cl-seed-picker" data-coloris inputmode="none" tabindex="-1" value="#24b1e0ff" aria-label="Color Lab seed picker"></div>
+                  <input type="text" class="argb-hex" id="cl-seed-hex" value="#24B1E0" spellcheck="false" aria-label="Color Lab seed hex">
+                </div>
+              </div>
+              <button type="button" id="cl-random-seed" title="Pick a fresh random seed color and fetch a new palette">Random</button>
+            </div>
+            <div class="spg-row-2">
+              <div class="field">
+                <span>Harmony</span>
+                <select id="cl-mode" aria-label="Pack theme harmony mode">
+                  <option value="analogic">Analogic</option>
+                  <option value="triad">Triad</option>
+                  <option value="quad">Quad</option>
+                  <option value="complement">Complement</option>
+                  <option value="analogic-complement">Analogic Complement</option>
+                  <option value="monochrome-dark">Monochrome Dark</option>
+                  <option value="monochrome-light">Monochrome Light</option>
+                  <option value="monochrome">Monochrome</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>Target scope</span>
+                <select id="cl-scope" aria-label="Color Lab target scope"></select>
+              </div>
+            </div>
+            <div class="spg-row-2">
+              <div class="field">
+                <span>Badge finish</span>
+                <select id="cl-finish" aria-label="Color Lab badge finish">
+                  <option value="filled-border">Tinted Pill</option>
+                  <option value="glass">Liquid Glass</option>
+                  <option value="neon">Neon Obsidian</option>
+                  <option value="solid">Deep Solid</option>
+                  <option value="duotone">Duotone Split</option>
+                  <option value="matte">Soft Matte</option>
+                  <option value="luxe">Cinema Gold-Trim</option>
+                  <option value="outline">Crisp Outline</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>SVG / Text color</span>
+                <select id="cl-svg-mode" aria-label="Color Lab SVG color mode">
+                  <option value="uniform">Uniform (White / Dark)</option>
+                  <option value="keep">Keep Current SVG</option>
+                  <option value="tinted">Accent Tinted</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <span>Shading &amp; spread</span>
+              <select id="cl-shading" aria-label="Color Lab shading and spread">
+                <option value="flat|per-group">Flat · Per-Group Harmony</option>
+                <option value="flat|unified">Flat · Unified Pack</option>
+                <option value="ranked|per-group">Ranked Groups Only · Per-Group</option>
+              </select>
+            </div>
+            <div class="cl-swatches" id="cl-swatches" aria-live="polite"></div>
+            <div class="spg-row-2">
+              <button type="button" id="cl-refresh-swatches">Refresh Palette</button>
+              <button type="button" class="pri" id="cl-theme-apply">Apply Theme</button>
+            </div>
+          </div>
+
+          <div class="cl-section">
+            <div class="cl-section-head">
+              <strong>Tiered Ladder Shading</strong>
+              <small>Ordered steps per group</small>
+            </div>
+            <div class="spg-row-2">
+              <div class="field">
+                <span>Ladder mode</span>
+                <select id="cl-ladder-mode" aria-label="Tier ladder mode">
+                  <option value="monochrome-dark">Monochrome Dark</option>
+                  <option value="monochrome">Monochrome</option>
+                  <option value="monochrome-light">Monochrome Light</option>
+                </select>
+              </div>
+              <div class="field">
+                <span>Direction</span>
+                <select id="cl-ladder-dir" aria-label="Tier ladder direction">
+                  <option value="high-first">Top badge boldest</option>
+                  <option value="low-first">Bottom badge boldest</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="cl-ladder-apply">Apply Tier Ladder to Scope</button>
+          </div>
+
+          <div class="cl-contrast-bar">
+            <div>
+              <strong>Bulk Auto-Contrast Fixer</strong>
+              <small id="cl-contrast-count">Checks fill vs. text/SVG legibility</small>
+            </div>
+            <button type="button" id="cl-contrast-fix">Fix Contrast</button>
+          </div>
+          <p class="hint" id="cl-status" role="status" aria-live="polite" style="font-size:11px">Powered by The Color API with automatic offline fallback.</p>
         </div>
 
         <!-- Tab 2: Global SVG Color -->
@@ -1127,19 +1485,56 @@ body.modal-open{overflow:hidden!important;touch-action:none}
           </div>
         </div>
 
-        <!-- Tab 3: Format Notes -->
+        <!-- Tab 5: Notes & Quick Guide -->
         <div class="tab-pane" id="tab-notes" role="tabpanel">
-          <div class="hint" style="font-size:11.5px">
-            <b>JSON Format</b><br>
-            • Exports <code>groups</code> first, then <code>filters</code>; extra top-level fields are preserved.<br>
-            • Colors use <code>#RRGGBB</code> or Android <code>#AARRGGBB</code> (Coloris converts alpha automatically).<br>
-            • Filter order sets priority; preview displays the first match per group.<br><br>
-            <b>SVG Artwork</b><br>
-            • Direct SVG links are sanitized, recolored, and embedded as base64 when CORS allows.<br>
-            • Drop an <code>.svg</code> onto any badge card or click <b>Upload SVG</b>.<br>
-            • <code>textColor</code> recolors SVG artwork; <code>tagColor</code> and <code>borderColor</code> style the chip.<br><br>
-            <b>Shortcuts</b><br>
-            • <code>Ctrl/Cmd + Z</code> Undo · <code>Ctrl + Y</code> / <code>Cmd+Shift+Z</code> Redo · <code>Esc</code> closes dialogs.
+          <div class="notes-stack">
+            <div class="note-sec">
+              <div class="note-sec-title">Smart Preset vs. Color Lab</div>
+              <ul class="note-list">
+                <li><b>Smart Preset:</b> Explore fresh ideas, tweak finish/SVG/shading, and <b>save reusable presets</b> to <b>Style Presets</b> &amp; <b>Quick preset</b>.</li>
+                <li><b>Color Lab:</b> Fine-tune a specific group with clickable swatches, apply a <b>Tiered Ladder</b>, or run <b>Fix Contrast</b>.</li>
+              </ul>
+            </div>
+
+            <div class="note-sec">
+              <div class="note-sec-title">Smart Preset Generator</div>
+              <ul class="note-list">
+                <li><b>Seed &amp; Lock seed:</b> Base color for the palette; lock it to keep the same color while cycling new looks.</li>
+                <li><b>Harmony mode:</b> <code>Analogic</code> (neighbors), <code>Triad/Quad</code> (3–4 bold hues), <code>Complement</code> (opposites), <code>Monochrome</code> (one-color shades).</li>
+                <li><b>Badge finish:</b> <i>Tinted Pill</i>, <i>Liquid Glass</i>, <i>Neon Obsidian</i>, <i>Deep Solid</i>, <i>Duotone Split</i>, <i>Soft Matte</i>, <i>Cinema Gold-Trim</i>, or <i>Crisp Outline</i>.</li>
+                <li><b>SVG color, Shading &amp; Spread:</b> Keep SVGs clean (<code>Uniform</code> / <code>Keep Current</code> / <code>Tinted</code>), pick <code>Flat</code> or <code>Ranked Groups Only</code>, and choose <code>Per-Group</code> or <code>Unified Pack</code>.</li>
+                <li><b>← / → &amp; Save:</b> Step back to earlier presets, rename inline, and save permanently.</li>
+              </ul>
+            </div>
+
+            <div class="note-sec">
+              <div class="note-sec-title">Color Lab</div>
+              <ul class="note-list">
+                <li><b>Random &amp; Refresh Palette:</b> <b>Random</b> jumps to a brand-new color; <b>Refresh Palette</b> fetches a fresh variation around your current seed. Click any swatch to use it as seed.</li>
+                <li><b>Apply Theme:</b> Styles your scope with your chosen <b>Harmony</b>, <b>Badge finish</b>, <b>SVG color</b>, and <b>Shading &amp; spread</b>.</li>
+                <li><b>Tiered Ladder:</b> Steps ordered badges from subtle to bold (<code>720p → 1080p → 4K</code>) in dark, balanced, or light monochrome shades.</li>
+                <li><b>Fix Contrast:</b> Catches badges below WCAG AA (4.5:1) and fixes text/SVG legibility in one click.</li>
+              </ul>
+            </div>
+
+            <div class="note-sec">
+              <div class="note-sec-title">Individual Badge Color Tools</div>
+              <ul class="note-list">
+                <li><b>Color name pill</b> (e.g. <i>Ivory</i>, <i>Cerulean</i>): Live name of the badge's current color (uses border color on outline badges).</li>
+                <li><b>Harmonize:</b> Auto-fills a matching border and readable text/SVG color from the badge's current color.</li>
+                <li><b>Auto Text:</b> Sets the sharpest contrasting text/SVG color for that badge's fill.</li>
+                <li><b>Swatches:</b> Shows 5 companion colors — choose a mode and target (<code>Fill</code>, <code>Border</code>, or <code>Text / SVG</code>), then click any swatch to apply it.</li>
+              </ul>
+            </div>
+
+            <div class="note-sec">
+              <div class="note-sec-title">JSON, SVGZ &amp; Shortcuts</div>
+              <ul class="note-list">
+                <li><b>JSON &amp; Colors:</b> Exports <code>groups</code> then <code>filters</code>; colors use <code>#RRGGBB</code> or Android <code>#AARRGGBB</code>.</li>
+                <li><b>SVG &amp; SVGZ:</b> Drop <code>.svg</code>/<code>.svgz</code> onto any card or click <b>Upload SVG</b>; toggle <b>Export as SVGZ</b> in Global SVG for smaller gzipped packs.</li>
+                <li><b>Shortcuts:</b> <code>Ctrl/Cmd + Z</code> Undo · <code>Ctrl + Y</code> / <code>Cmd+Shift+Z</code> Redo · <code>Esc</code> close modals.</li>
+              </ul>
+            </div>
           </div>
         </div>
           </div>
@@ -1163,6 +1558,13 @@ body.modal-open{overflow:hidden!important;touch-action:none}
     </div>
     <div class="health-stats" id="health-stats"></div>
     <div class="health-list" id="health-list"></div>
+    <div class="export-fmt-bar" id="health-contrast-bar" hidden>
+      <div class="export-fmt-copy">
+        <strong>Low-contrast badges detected</strong>
+        <small id="health-contrast-hint">Some badges have text/SVG contrast below WCAG AA (4.5:1).</small>
+      </div>
+      <button type="button" id="health-fix-contrast">Auto-Fix Contrast</button>
+    </div>
     <div class="export-fmt-bar" id="health-svgz-bar">
       <div class="export-fmt-copy">
         <strong>Export format: <span id="health-svgz-mode">SVG (standard)</span></strong>
@@ -1890,7 +2292,20 @@ const PN = {
   manuscript: 'Studio · Manuscript', vitrail: 'Studio · Vitrail', counterpoint: 'Studio · Counterpoint',
   strata: 'Studio · Strata', aperture: 'Studio · Aperture'
 };
-const PO = Object.keys(PN).map(k => `<option value="${k}">${PN[k]}</option>`).join('');
+function getPresetOptionsHtml() {
+  const customKeys = Object.keys(PN).filter(k => k.startsWith('custom_'));
+  const builtInKeys = Object.keys(PN).filter(k => !k.startsWith('custom_'));
+  let out = '';
+  if (customKeys.length) {
+    out += '<optgroup label="Saved Smart Presets">' + customKeys.map(k => `<option value="${esc(k)}">${esc(PN[k])}</option>`).join('') + '</optgroup>';
+  }
+  out += '<optgroup label="Built-in Presets">' + builtInKeys.map(k => `<option value="${esc(k)}">${esc(PN[k])}</option>`).join('') + '</optgroup>';
+  return out;
+}
+function refreshQuickPresetSelects() {
+  const opts = '<option value="">Choose preset…</option>' + getPresetOptionsHtml();
+  document.querySelectorAll('select[data-pre]').forEach(s => { s.innerHTML = opts; });
+}
 const PRE = {
   original: f => {
     const raw = String(f.id || ''), id = raw.replace(/^[sp]-/, '');
@@ -1922,25 +2337,50 @@ const PRE = {
 /* Visual Preset Swatch Picker */
 function renderPresetGrid() {
   const grid = $('#preset-grid');
+  if (!grid) return;
   const mock1 = { id: '4k', groupId: 'res', tagColor: '#33FFFFFF', borderColor: '#80FFFFFF', textColor: '#FFFFFFFF', tagStyle: 'filled' };
   const mock2 = { id: 'dv', groupId: 'vis', tagColor: '#33FFFFFF', borderColor: '#80FFFFFF', textColor: '#FFFFFFFF', tagStyle: 'filled' };
   const mock3 = { id: 'at', groupId: 'aud', tagColor: '#33FFFFFF', borderColor: '#80FFFFFF', textColor: '#FFFFFFFF', tagStyle: 'filled' };
-  grid.innerHTML = Object.keys(PN).map(k => {
+  const keys = Object.keys(PN);
+  const ordered = [
+    ...keys.filter(k => k === 'original'),
+    ...keys.filter(k => k.startsWith('custom_')),
+    ...keys.filter(k => k !== 'original' && !k.startsWith('custom_'))
+  ];
+  grid.innerHTML = ordered.map(k => {
     const p1 = PRE[k](mock1), p2 = PRE[k](mock2), p3 = PRE[k](mock3);
     const pill = (p, txt) => {
       const bg = String(p.tagStyle || '').includes('filled') && !parse(p.tagColor).bad ? css(p.tagColor) : 'transparent';
       const bd = !parse(p.borderColor).bad ? css(p.borderColor) : 'transparent';
-      const fg = !parse(p.textColor).bad ? css(p.textColor) : (k === 'light' ? '#111' : '#fff');
+      const fg = !parse(p.textColor).bad ? css(p.textColor) : ((k === 'light' || PRESET_THEME === 'L') ? '#111318' : '#FFFFFF');
       return `<span class="preset-pill" style="background:${bg};--pbd:${bd};color:${fg}">${txt}</span>`;
     };
-    return `<button type="button" class="preset-card${k === PRESET_KEY ? ' selected' : ''}" data-preset-key="${k}" role="option" aria-selected="${k === PRESET_KEY}">` +
+    const isCustom = k.startsWith('custom_');
+    return `<div class="preset-card${k === PRESET_KEY ? ' selected' : ''}" data-preset-key="${esc(k)}" role="option" tabindex="0" aria-selected="${k === PRESET_KEY}">` +
       `<span class="preset-swatch-row${PRESET_THEME === 'L' ? ' is-light' : ''}">${pill(p1, '4K')}${pill(p2, 'DV')}${pill(p3, 'AT')}</span>` +
-      `<span class="preset-name">${esc(PN[k])}</span></button>`;
+      `<span class="preset-card-top"><span class="preset-name">${esc(PN[k])}</span>` +
+      (isCustom ? `<span class="preset-card-meta"><span class="preset-custom-tag">Saved</span><button type="button" class="preset-del-btn" data-del-preset="${esc(k)}" title="Delete saved preset" aria-label="Delete ${esc(PN[k])}">×</button></span>` : '') +
+      `</span></div>`;
   }).join('');
 }
 $('#preset-grid').addEventListener('click', e => {
+  const del = e.target.closest('[data-del-preset]');
+  if (del) {
+    e.stopPropagation();
+    deleteCustomPreset(del.dataset.delPreset);
+    return;
+  }
   const b = e.target.closest('[data-preset-key]');
   if (!b) return;
+  PRESET_KEY = b.dataset.presetKey;
+  try { localStorage.setItem('nbl-style-preset', PRESET_KEY); } catch (_) {}
+  renderPresetGrid();
+});
+$('#preset-grid').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const b = e.target.closest('[data-preset-key]');
+  if (!b || e.target.closest('[data-del-preset]')) return;
+  e.preventDefault();
   PRESET_KEY = b.dataset.presetKey;
   try { localStorage.setItem('nbl-style-preset', PRESET_KEY); } catch (_) {}
   renderPresetGrid();
@@ -1964,14 +2404,21 @@ document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', (
 
 /* ---- Select Sync & Ordering ---- */
 function fillSel() {
-  const gf = $('#gf'), sc = $('#scope'), a = gf.value, b = sc.value;
+  const gf = $('#gf'), sc = $('#scope'), spgSc = $('#spg-scope'), clSc = $('#cl-scope');
+  const a = gf.value, b = sc.value, s = spgSc ? spgSc.value : '', c = clSc ? clSc.value : '';
+  const scopeHtml = '<option value="">All badges</option>' + S.groups.map(g => `<option value="${esc(g.id)}">Group: ${esc(g.name || g.id)}</option>`).join('');
   gf.innerHTML = '<option value="">All groups</option>' + gopts('');
-  sc.innerHTML = '<option value="">All badges</option>' + S.groups.map(g => `<option value="${esc(g.id)}">Group: ${esc(g.name || g.id)}</option>`).join('');
+  sc.innerHTML = scopeHtml;
+  if (spgSc) spgSc.innerHTML = scopeHtml;
+  if (clSc) clSc.innerHTML = scopeHtml;
   gf.value = a; sc.value = b;
   if (gf.value !== a) gf.value = '';
   if (sc.value !== b) sc.value = '';
+  if (spgSc) { spgSc.value = s; if (spgSc.value !== s) spgSc.value = ''; }
+  if (clSc) { clSc.value = c; if (clSc.value !== c) clSc.value = ''; }
   document.querySelectorAll('select[data-k=groupId]').forEach(s => { const f = S.filters[s.dataset.i]; if (f) s.innerHTML = gopts(f.groupId); });
   document.querySelectorAll('.gn').forEach(e => { const f = S.filters[e.dataset.i]; if (f) e.textContent = gname(f.groupId); });
+  if (typeof updateContrastReadout === 'function') updateContrastReadout();
 }
 
 function sortedFilters() {
@@ -2167,13 +2614,35 @@ function lh(e) {
     updateSingleStageChip(o);
     updateGlobalSvgUI();
     updateSizeBadge();
+    if (typeof updateContrastReadout === 'function') updateContrastReadout();
     commit();
     toast(o.svgPreserveOriginal ? 'SVG original colors preserved' : 'SVG recoloring re-enabled');
     return;
   }
   lite(el, o, t);
-  if (t === 'f' && k === 'textColor' && !o.svgPreserveOriginal) {
-    scheduleTextColor(o);
+  if (t === 'f' && (k === 'tagColor' || k === 'borderColor' || k === 'tagStyle')) {
+    const card = el.closest('.card');
+    if (card && typeof getBadgeSeedRgb === 'function') {
+      const seedRgb = getBadgeSeedRgb(o);
+      const cname = card.querySelector('.badge-color-name');
+      if (cname) {
+        const dot = cname.querySelector('.badge-color-dot');
+        const txt = cname.querySelector('.cname-txt');
+        if (dot) dot.style.background = '#' + seedRgb;
+        if (txt && typeof localColorName === 'function') txt.textContent = localColorName(seedRgb);
+      }
+      const idx = +el.dataset.i;
+      const bar = card.querySelector(`[data-cbar="${idx}"]`);
+      if (bar && !bar.hidden && typeof renderCompanionSwatchesForCard === 'function') {
+        clearTimeout(card._swT);
+        card._swT = setTimeout(() => renderCompanionSwatchesForCard(card, o, idx), 260);
+      }
+    }
+    if (typeof updateContrastReadout === 'function') updateContrastReadout();
+  }
+  if (t === 'f' && k === 'textColor') {
+    if (!o.svgPreserveOriginal) scheduleTextColor(o);
+    if (typeof updateContrastReadout === 'function') updateContrastReadout();
   }
 }
 
@@ -2205,7 +2674,22 @@ function mountCardBody(d, f, i) {
           ${colF('f', i, 'borderColor', 'Border color', f.borderColor, false)}
           ${colF('f', i, 'textColor', 'SVG artwork', f.textColor, f.svgPreserveOriginal)}
         </div>
-        <div class="fields-2" style="align-items:end">
+        <div class="badge-color-tools">
+          <span class="badge-color-name" data-cname="${i}"><span class="badge-color-dot" style="background:#${esc(getBadgeSeedRgb(f))}"></span><span class="cname-txt">${esc(localColorName(getBadgeSeedRgb(f)))}</span></span>
+          <div class="badge-color-btns">
+            <button type="button" data-harmonize="${i}" title="Auto-fill matching border and best-contrast text via The Color API">Harmonize</button>
+            <button type="button" data-autocontrast="${i}" title="Set best-contrast text/SVG color for this fill">Auto Text</button>
+            <button type="button" data-swatches="${i}" title="Show live companion swatches from The Color API">Swatches</button>
+          </div>
+        </div>
+        <div class="clr-companion-bar" data-cbar="${i}" hidden>
+          <div class="clr-companion-controls">
+            <div class="field"><span>Companion mode</span><select aria-label="Companion swatch harmony mode" data-cmode="${i}"><option value="analogic">Analogic</option><option value="complement">Complement</option><option value="triad">Triad</option><option value="monochrome">Monochrome</option><option value="quad">Quad</option></select></div>
+            <div class="field"><span>Click swatch applies to</span><select aria-label="Swatch target slot" data-ctarget="${i}"><option value="borderColor">Border color</option><option value="tagColor">Fill color</option><option value="textColor">Text / SVG color</option></select></div>
+          </div>
+          <div class="clr-companion-swatches" data-cswatches="${i}"></div>
+        </div>
+        <div class="fields-2" style="align-items:end;margin-top:8px">
           <label class="preserve-toggle${f.svgPreserveOriginal ? ' is-on' : ''}">
             <input type="checkbox" ${di} data-k="svgPreserveOriginal" ${f.svgPreserveOriginal ? 'checked' : ''}>
             <span class="preserve-box">${ic('check')}</span>
@@ -2213,7 +2697,7 @@ function mountCardBody(d, f, i) {
             <span class="preserve-copy"><strong>Keep original SVG colors</strong><small>Ignore recolor &amp; use native palette</small></span>
             <span class="preserve-chip">${f.svgPreserveOriginal ? 'Original' : 'Recolor'}</span>
           </label>
-          <div class="field"><span>Quick preset (this badge)</span><select aria-label="Quick preset (this badge)" data-pre="${i}"><option value="">Choose preset…</option>${PO}</select></div>
+          <div class="field"><span>Quick preset (this badge)</span><select aria-label="Quick preset (this badge)" data-pre="${i}"><option value="">Choose preset…</option>${getPresetOptionsHtml()}</select></div>
         </div>
       </div>`;
   d.append(body);
@@ -2537,7 +3021,12 @@ async function applyPresetBatch(targets, key) {
   const svgTargets = [];
   targets.forEach(f => {
     const o = PRE[key](f);
-    Object.assign(f, o);
+    if (f.svgPreserveOriginal && key !== 'original' && Object.prototype.hasOwnProperty.call(o, 'textColor')) {
+      const { textColor: _preserved, ...safe } = o;
+      Object.assign(f, safe);
+    } else {
+      Object.assign(f, o);
+    }
     if (Object.prototype.hasOwnProperty.call(o, 'imageURL') && !f.svgSourceURL && isSvgDataUrl(f.imageURL)) f.svgSourceURL = f.imageURL;
     if (o.textColor !== undefined || o.svgPreserveOriginal !== undefined || o.imageURL !== undefined) {
       if (f.svgPreserveOriginal) applyPreserveMode(f);
@@ -3093,11 +3582,17 @@ function scanHealth() {
     }
     if (f.tagStyle && !STY.includes(f.tagStyle)) add('warning', 'Unrecognized tag style', `${label} uses "${f.tagStyle}".`);
     const svgError = SVG_ERRORS.get(f); if (svgError) add('warning', 'SVG image issue', `${label}: ${svgError}`);
+    if (typeof getBadgeContrastInfo === 'function') {
+      const ci = getBadgeContrastInfo(f);
+      if (ci && ci.low) add('warning', 'Low text/SVG contrast', `${label} has ${ci.ratio.toFixed(1)}:1 contrast (below WCAG AA 4.5:1).`);
+    }
   });
   const groupUse = new Set(S.filters.map(f => String(f.groupId || '').trim()).filter(Boolean));
   S.groups.forEach(g => { if (g.id && !groupUse.has(String(g.id))) add('info', 'Empty group', `Group "${g.name || g.id}" has no badges.`); });
+  const lowContrastCount = typeof countLowContrastBadges === 'function' ? countLowContrastBadges(S.filters) : 0;
   return {
     issues,
+    lowContrastCount,
     errors: issues.filter(x => x.severity === 'error').length,
     warnings: issues.filter(x => x.severity === 'warning').length,
     infos: issues.filter(x => x.severity === 'info').length
@@ -3124,6 +3619,12 @@ function openHealth(action = 'none') {
   cont.hidden = action === 'none' || action === 'gist' || r.errors > 0;
   cont.disabled = !!r.errors;
   cont.textContent = action === 'copy' ? (r.warnings ? 'Copy with warnings' : 'Copy JSON') : (r.warnings ? 'Export with warnings' : 'Export JSON');
+  const cb = $('#health-contrast-bar');
+  if (cb) {
+    cb.hidden = !r.lowContrastCount;
+    const ch = $('#health-contrast-hint');
+    if (ch && r.lowContrastCount) ch.textContent = `${r.lowContrastCount} badge${r.lowContrastCount === 1 ? '' : 's'} below WCAG AA (4.5:1) contrast.`;
+  }
   const gb = $('#health-gist');
   gb.hidden = action === 'none' || action === 'copy' || r.errors > 0;
   gb.textContent = r.warnings ? 'Publish with warnings' : 'Publish to Gist';
@@ -3828,10 +4329,1113 @@ $('#export-svgz-toggle')?.addEventListener('change', e => setExportSvgz(e.target
 $('#health-svgz-toggle')?.addEventListener('change', e => setExportSvgz(e.target.checked));
 syncSvgzToggleUI();
 
+
+/* ============================================================================
+   THE COLOR API ENGINE, SMART PRESET GENERATOR & COLOR LAB
+   ============================================================================ */
+const COLOR_API_BASE = 'https://www.thecolorapi.com';
+const COLOR_API_MODES = ['analogic', 'triad', 'quad', 'complement', 'analogic-complement', 'monochrome-dark', 'monochrome-light', 'monochrome'];
+const COLOR_API_CACHE = new Map();
+const CUSTOM_PRESETS_KEY = 'nbl-custom-presets-v1';
+
+const LOCAL_COLOR_NAMES = [
+  ['Crimson', 'DC143C'], ['Scarlet', 'FF2400'], ['Coral', 'FF6B6B'], ['Vermilion', 'E34234'],
+  ['Tangerine', 'F28500'], ['Amber', 'FFBF00'], ['Gold', 'D4AF37'], ['Ochre', 'CC7722'],
+  ['Chartreuse', '7FFF00'], ['Emerald', '10B981'], ['Jade', '00A86B'], ['Forest', '228B22'],
+  ['Mint', '3EB489'], ['Teal', '0D9488'], ['Turquoise', '06B6D4'], ['Cerulean', '24B1E0'],
+  ['Sky Blue', '38BDF8'], ['Azure', '007FFF'], ['Cobalt', '0047AB'], ['Sapphire', '0F52BA'],
+  ['Indigo', '4F46E5'], ['Royal Blue', '4169E1'], ['Violet', '7C3AED'], ['Amethyst', '9966CC'],
+  ['Orchid', 'DA70D6'], ['Magenta', 'D946EF'], ['Fuchsia', 'FF00AA'], ['Rose', 'F43F5E'],
+  ['Ruby', '9B111E'], ['Burgundy', '800020'], ['Plum', '6B21A8'], ['Slate', '475569'],
+  ['Charcoal', '262A33'], ['Obsidian', '111318'], ['Silver', 'CBD5E1'], ['Ivory', 'F8FAFC'],
+  ['Copper', 'B87333'], ['Bronze', 'CD7F32'], ['Cyan', '00BCD4'], ['Lime', '84CC16']
+];
+
+const CURATED_SEEDS = [
+  '24B1E0', '7C3AED', '10B981', 'F43F5E', 'F59E0B', '06B6D4',
+  'EC4899', '3B82F6', '14B8A6', '8B5CF6', 'EF4444', '22C55E',
+  'EAB308', '6366F1', 'D946EF', '0EA5E9', 'F97316', '84CC16',
+  'A855F7', '00A8E1', 'E50914', '1CE783', 'B85F04', '2F9C70'
+];
+
+function cleanHex6(v, fallback = '24B1E0') {
+  const p = parse(v);
+  if (!p.bad && p.rgb) return p.rgb.toUpperCase();
+  const raw = String(v || '').replace(/^#/, '').trim();
+  if (/^[0-9a-fA-F]{6}$/.test(raw)) return raw.toUpperCase();
+  if (/^[0-9a-fA-F]{8}$/.test(raw)) return raw.slice(2).toUpperCase();
+  if (/^[0-9a-fA-F]{3}$/.test(raw)) return raw.split('').map(c => c + c).join('').toUpperCase();
+  return fallback;
+}
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+  return [h * 360, s * 100, l * 100];
+}
+
+function hslToHex(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  s = Math.max(0, Math.min(100, s)) / 100;
+  l = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return scHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+
+function localColorName(hex6) {
+  const [r, g, b] = scRgb(cleanHex6(hex6));
+  let best = 'Cerulean', bestD = Infinity;
+  for (const [name, hx] of LOCAL_COLOR_NAMES) {
+    const [cr, cg, cb] = scRgb(hx);
+    const d = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2;
+    if (d < bestD) { bestD = d; best = name; }
+  }
+  return best;
+}
+
+function bestContrastHex(bgHex6) {
+  const h = '#' + cleanHex6(bgHex6);
+  return scContrast('#FFFFFF', h) >= scContrast('#000000', h) ? '#FFFFFF' : '#000000';
+}
+
+function localSchemeFallback(hex6, mode = 'analogic', count = 5) {
+  const clean = cleanHex6(hex6);
+  const [h, s, l] = rgbToHsl(...scRgb(clean));
+  const n = Math.max(2, Math.min(12, count));
+  const colors = [];
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0.5 : i / (n - 1);
+    let nh = h, ns = s, nl = l;
+    if (mode === 'monochrome') {
+      nl = 18 + t * 62;
+    } else if (mode === 'monochrome-dark') {
+      nl = 12 + t * 44;
+      ns = Math.max(20, Math.min(92, s * (0.8 + t * 0.25)));
+    } else if (mode === 'monochrome-light') {
+      nl = 42 + t * 44;
+      ns = Math.max(18, Math.min(90, s * (1 - t * 0.2)));
+    } else if (mode === 'analogic') {
+      nh = h + (t - 0.5) * 60;
+      nl = Math.max(26, Math.min(72, l + (t - 0.5) * 14));
+    } else if (mode === 'complement') {
+      nh = i % 2 === 0 ? h : h + 180;
+      nl = Math.max(24, Math.min(72, l + ((i - (n - 1) / 2) * 7)));
+    } else if (mode === 'analogic-complement') {
+      nh = i === n - 1 ? h + 180 : h + ((i / Math.max(1, n - 2)) - 0.5) * 56;
+    } else if (mode === 'triad') {
+      nh = h + (i % 3) * 120 + Math.floor(i / 3) * 12;
+      nl = Math.max(26, Math.min(70, l + (Math.floor(i / 3) * 10 - 4)));
+    } else if (mode === 'quad') {
+      nh = h + (i % 4) * 90 + Math.floor(i / 4) * 10;
+    }
+    const hx = hslToHex(nh, Math.max(28, ns), Math.max(16, Math.min(82, nl)));
+    const r6 = hx.slice(1);
+    colors.push({ hex: hx, name: localColorName(r6), contrast: bestContrastHex(r6) });
+  }
+  return {
+    seed: { hex: '#' + clean, name: localColorName(clean), contrast: bestContrastHex(clean) },
+    mode,
+    colors,
+    source: 'local'
+  };
+}
+
+async function fetchJsonWithTimeout(url, ms = 4200) {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    const opts = { mode: 'cors', credentials: 'omit', cache: 'no-store' };
+    if (ctrl) opts.signal = ctrl.signal;
+    const res = await fetch(url, opts);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function colorApiId(hexInput) {
+  const clean = cleanHex6(hexInput);
+  const key = 'id:' + clean;
+  if (COLOR_API_CACHE.has(key)) return COLOR_API_CACHE.get(key);
+  try {
+    const data = await fetchJsonWithTimeout(`${COLOR_API_BASE}/id?hex=${encodeURIComponent(clean)}&format=json`);
+    const out = {
+      hex: (data?.hex?.value || ('#' + clean)).toUpperCase(),
+      name: data?.name?.value || localColorName(clean),
+      contrast: (data?.contrast?.value || bestContrastHex(clean)).toUpperCase(),
+      source: 'api'
+    };
+    COLOR_API_CACHE.set(key, out);
+    return out;
+  } catch (_) {
+    const out = { hex: '#' + clean, name: localColorName(clean), contrast: bestContrastHex(clean), source: 'local' };
+    return out;
+  }
+}
+
+async function colorApiScheme(hexInput, mode = 'analogic', count = 5, forceRefresh = false) {
+  const clean = cleanHex6(hexInput);
+  const safeMode = COLOR_API_MODES.includes(mode) ? mode : 'analogic';
+  const n = Math.max(2, Math.min(12, Math.round(count || 5)));
+  const key = `scheme:${clean}:${safeMode}:${n}`;
+  if (!forceRefresh && COLOR_API_CACHE.has(key)) return COLOR_API_CACHE.get(key);
+  try {
+    const data = await fetchJsonWithTimeout(`${COLOR_API_BASE}/scheme?hex=${encodeURIComponent(clean)}&mode=${encodeURIComponent(safeMode)}&count=${n}&format=json`);
+    if (!data || !Array.isArray(data.colors) || !data.colors.length) throw new Error('Empty scheme');
+    const out = {
+      seed: {
+        hex: (data.seed?.hex?.value || ('#' + clean)).toUpperCase(),
+        name: data.seed?.name?.value || localColorName(clean),
+        contrast: (data.seed?.contrast?.value || bestContrastHex(clean)).toUpperCase()
+      },
+      mode: data.mode || safeMode,
+      colors: data.colors.map(c => {
+        const hx = (c?.hex?.value || ('#' + clean)).toUpperCase();
+        return {
+          hex: hx,
+          name: c?.name?.value || localColorName(hx.slice(1)),
+          contrast: (c?.contrast?.value || bestContrastHex(hx.slice(1))).toUpperCase()
+        };
+      }),
+      source: 'api'
+    };
+    COLOR_API_CACHE.set(key, out);
+    return out;
+  } catch (_) {
+    return localSchemeFallback(clean, safeMode, n);
+  }
+}
+
+/* ---- Custom Saved Smart Presets Engine ---- */
+const GROUP_SLOT_MAP = {
+  res: 0, qua: 1, vis: 2, dvp: 2, aud: 3, cha: 3, enc: 4, spc: 5,
+  enh: 5, str: 1, deb: 4, edi: 5, rel: 0, fmt: 4, ctr: 3, sub: 2, lang: 1
+};
+const SPG_FINISH_LIST = ['filled-border', 'glass', 'neon', 'solid', 'duotone', 'matte', 'luxe', 'outline'];
+const SPG_FINISH_LABELS = {
+  'filled-border': 'Pill',
+  glass: 'Glass',
+  neon: 'Neon',
+  solid: 'Solid',
+  duotone: 'Duotone',
+  matte: 'Matte',
+  luxe: 'Gold-Trim',
+  outline: 'Outline'
+};
+let CUSTOM_PRESETS = [];
+let DRAFT_SMART_PRESET = null;
+let SPG_HISTORY = [];
+let SPG_HIST_IDX = -1;
+let LAST_SEED_HUE = -999;
+let LAST_SPG_MODE = '';
+let LAST_SPG_FINISH = '';
+let SPG_VARIANT_COUNTER = 0;
+let SPG_REQ_SEQ = 0;
+let CL_REQ_SEQ = 0;
+
+const RANKED_GROUP_IDS = new Set(['res', 'qua', 'vis']);
+
+function resolveSmartTextColor(svgMode, effFill, tintedCandidate, th) {
+  if (svgMode === 'keep') return undefined;
+  if (svgMode === 'tinted') {
+    const c = scContrast(tintedCandidate, effFill) >= 4.8 ? tintedCandidate : bestContrastHex(effFill);
+    return scA(c, 'FF');
+  }
+  // Default: 'uniform' (single crisp white on dark / charcoal on light, verified WCAG AA)
+  const preferred = th === 'L' ? '#111318' : '#FFFFFF';
+  const fallback = th === 'L' ? '#FFFFFF' : '#111318';
+  const pick = scContrast(preferred, effFill) >= 4.5 ? preferred : (scContrast(fallback, effFill) >= 4.5 ? fallback : bestContrastHex(effFill));
+  return scA(pick, 'FF');
+}
+
+function buildSmartPresetFn(rec) {
+  const palette = Array.isArray(rec.palette) && rec.palette.length
+    ? rec.palette
+    : [{ hex: '#' + cleanHex6(rec.seedHex), contrast: '#FFFFFF' }];
+  const finish = rec.finish || 'filled-border';
+  const svgMode = rec.svgMode || 'uniform';
+  const shading = rec.shading || 'flat';
+  const spread = rec.spread || 'per-group';
+  const offset = Number.isFinite(rec.variantOffset) ? rec.variantOffset : 0;
+
+  return function(f) {
+    const th = PRESET_THEME;
+    const stageBg = th === 'L' ? '#E9ECF2' : '#0F0D14';
+    const gid = String(f.groupId || '');
+    const rawSlot = spread === 'unified'
+      ? 0
+      : (Object.prototype.hasOwnProperty.call(GROUP_SLOT_MAP, gid)
+          ? GROUP_SLOT_MAP[gid]
+          : Math.max(0, S.filters.findIndex(z => z.id === f.id)));
+    const slot = (rawSlot + offset) % palette.length;
+    const partnerSlot = (slot + Math.max(1, Math.floor(palette.length / 2))) % palette.length;
+    const baseHex = cleanHex6(palette[slot].hex);
+    const compHex = cleanHex6(palette[partnerSlot].hex);
+    const inf = scInfo(f);
+    // Flat mode keeps every badge equal (tier 2); Ranked mode only varies genuinely hierarchical groups
+    const tier = (shading === 'ranked' && RANKED_GROUP_IDS.has(gid)) ? Math.max(0, Math.min(4, inf.tier)) : 2;
+
+    const finishOut = (tagColor, borderColor, effFill, tintedInk, tagStyle) => {
+      const out = { tagColor, borderColor, tagStyle };
+      const tc = resolveSmartTextColor(svgMode, effFill, tintedInk, th);
+      if (tc !== undefined) out.textColor = tc;
+      return out;
+    };
+
+    if (finish === 'outline') {
+      const stroke = th === 'L' ? scDarken('#' + baseHex, stageBg, 4.6) : scLighten('#' + baseHex, stageBg, 4.8);
+      return finishOut('#00000000', scA(stroke, 'FF'), stageBg, stroke, 'bordered');
+    }
+
+    if (finish === 'neon') {
+      const fillHex = th === 'L'
+        ? scMix('#FFFFFF', '#' + baseHex, 0.08 + tier * 0.025)
+        : scMix('#090B12', '#' + baseHex, 0.14 + tier * 0.035);
+      const neon = th === 'L' ? scDarken('#' + baseHex, fillHex, 5.2) : scLighten('#' + baseHex, fillHex, 5.5);
+      return finishOut(scA(fillHex, 'F2'), scA(neon, 'FF'), fillHex, neon, 'filled and bordered');
+    }
+
+    if (finish === 'glass') {
+      const fillBase = th === 'L'
+        ? scMix('#' + baseHex, '#FFFFFF', 0.28 + tier * 0.03)
+        : scMix('#' + baseHex, '#0B0D14', 0.34 - tier * 0.045);
+      const borderHex = th === 'L' ? scDarken('#' + baseHex, stageBg, 3.8) : scLighten('#' + baseHex, stageBg, 4.4);
+      const alphaHex = th === 'L' ? '5C' : '4D';
+      const compArr = scComp(scA(fillBase, alphaHex), stageBg.slice(1));
+      const effFill = scHex(compArr[0], compArr[1], compArr[2]);
+      const tintedInk = th === 'L' ? scDarken('#' + baseHex, effFill, 4.8) : scLighten('#' + baseHex, effFill, 4.8);
+      return finishOut(scA(fillBase, alphaHex), scA(borderHex, 'D4'), effFill, tintedInk, 'filled and bordered');
+    }
+
+    if (finish === 'duotone') {
+      const fillHex = th === 'L'
+        ? scMix('#' + baseHex, '#FFFFFF', Math.max(0.55, 0.80 - tier * 0.06))
+        : scMix('#' + baseHex, '#0D0F16', Math.max(0.42, 0.70 - tier * 0.06));
+      const accent = th === 'L' ? scDarken('#' + compHex, fillHex, 5.0) : scLighten('#' + compHex, fillHex, 5.0);
+      return finishOut(scA(fillHex, 'FF'), scA(accent, 'FF'), fillHex, accent, 'filled and bordered');
+    }
+
+    if (finish === 'matte') {
+      const fillHex = th === 'L'
+        ? scMix('#' + baseHex, '#ECEFF4', Math.max(0.58, 0.76 - tier * 0.04))
+        : scMix('#' + baseHex, '#1C2029', Math.max(0.55, 0.76 - tier * 0.05));
+      const borderHex = th === 'L' ? scMix(fillHex, '#475569', 0.28) : scMix(fillHex, '#CBD5E1', 0.24);
+      const ink = th === 'L' ? scDarken('#' + baseHex, fillHex, 5.4) : scLighten('#' + baseHex, fillHex, 5.2);
+      return finishOut(scA(fillHex, 'FF'), scA(borderHex, 'FF'), fillHex, ink, 'filled and bordered');
+    }
+
+    if (finish === 'luxe') {
+      const gold = th === 'L' ? '#8A6A22' : '#DFC37E';
+      const fillHex = th === 'L'
+        ? scMix('#' + baseHex, '#181410', 0.25 + (4 - tier) * 0.05)
+        : scMix('#' + baseHex, '#12100E', 0.56 - tier * 0.07);
+      return finishOut(scA(fillHex, 'FF'), scA(gold, 'FF'), fillHex, '#FFF7E6', 'filled and bordered');
+    }
+
+    if (finish === 'solid') {
+      const fillHex = th === 'L'
+        ? scMix('#' + baseHex, '#FFFFFF', Math.max(0.04, 0.36 - tier * 0.07))
+        : scMix('#' + baseHex, '#090B10', Math.max(0.10, 0.50 - tier * 0.09));
+      const borderHex = th === 'L' ? scMix(fillHex, '#000000', 0.24) : scMix(fillHex, '#FFFFFF', 0.28);
+      const tintedInk = scContrast('#FFFFFF', fillHex) >= scContrast('#111318', fillHex) ? '#FFFFFF' : '#111318';
+      return finishOut(scA(fillHex, 'FF'), scA(borderHex, 'FF'), fillHex, tintedInk, 'filled');
+    }
+
+    // Default: 'filled-border' (Tinted Pill)
+    const fillHex = th === 'L'
+      ? scMix('#' + baseHex, '#FFFFFF', Math.max(0.62, 0.84 - tier * 0.05))
+      : scMix('#' + baseHex, '#0E1017', Math.max(0.45, 0.72 - tier * 0.06));
+    const accent = th === 'L' ? scDarken('#' + baseHex, fillHex, 5.2) : scLighten('#' + baseHex, fillHex, 5.2);
+    const borderHex = scMix('#' + compHex, accent, th === 'L' ? 0.65 : 0.55);
+    const safeBorder = scContrast(borderHex, fillHex) >= 2.6 ? borderHex : accent;
+    return finishOut(scA(fillHex, 'FF'), scA(safeBorder, 'FF'), fillHex, accent, 'filled and bordered');
+  };
+}
+
+function registerCustomPreset(rec) {
+  if (!rec || !rec.id || !rec.name) return;
+  PN[rec.id] = rec.name;
+  PRE[rec.id] = buildSmartPresetFn(rec);
+}
+
+function loadCustomPresets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CUSTOM_PRESETS_KEY) || '[]');
+    if (Array.isArray(raw)) {
+      CUSTOM_PRESETS = raw.filter(r => r && r.id && r.name && Array.isArray(r.palette));
+      CUSTOM_PRESETS.forEach(registerCustomPreset);
+    }
+  } catch (_) {
+    CUSTOM_PRESETS = [];
+  }
+}
+
+function persistCustomPresets() {
+  try { localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(CUSTOM_PRESETS)); } catch (_) {}
+}
+
+function deleteCustomPreset(id) {
+  const idx = CUSTOM_PRESETS.findIndex(r => r.id === id);
+  if (idx < 0) return;
+  const removed = CUSTOM_PRESETS[idx];
+  CUSTOM_PRESETS.splice(idx, 1);
+  delete PN[id];
+  delete PRE[id];
+  if (PRESET_KEY === id) PRESET_KEY = 'glass';
+  persistCustomPresets();
+  renderPresetGrid();
+  refreshQuickPresetSelects();
+  toast(`Deleted "${removed.name}"`);
+}
+
+function pickFreshSeedHex() {
+  for (let tries = 0; tries < 14; tries++) {
+    const useCurated = Math.random() < 0.55;
+    let hex6;
+    if (useCurated) {
+      hex6 = CURATED_SEEDS[Math.floor(Math.random() * CURATED_SEEDS.length)];
+    } else {
+      const h = Math.floor(Math.random() * 360);
+      const s = 60 + Math.floor(Math.random() * 32);
+      const l = 40 + Math.floor(Math.random() * 20);
+      hex6 = hslToHex(h, s, l).slice(1);
+    }
+    const [hue] = rgbToHsl(...scRgb(hex6));
+    const dist = Math.min(Math.abs(hue - LAST_SEED_HUE), 360 - Math.abs(hue - LAST_SEED_HUE));
+    if (dist >= 45 || tries === 13) {
+      LAST_SEED_HUE = hue;
+      return hex6;
+    }
+  }
+  return '24B1E0';
+}
+
+function formatModeTitle(mode) {
+  return String(mode || 'analogic').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+}
+
+function syncSpgHistoryButtons() {
+  const prevBtn = $('#spg-prev'), nextBtn = $('#spg-next');
+  if (prevBtn) prevBtn.disabled = SPG_HIST_IDX <= 0;
+  if (nextBtn) nextBtn.disabled = SPG_HIST_IDX < 0 || SPG_HIST_IDX >= SPG_HISTORY.length - 1;
+}
+
+function renderSmartPresetPreview() {
+  const box = $('#spg-preview'), pills = $('#spg-pills'), dots = $('#spg-palette-dots');
+  const nameInp = $('#spg-name-input'), srcEl = $('#spg-src');
+  if (!box || !pills) return;
+  box.classList.toggle('is-light', PRESET_THEME === 'L');
+  if (!DRAFT_SMART_PRESET) {
+    pills.innerHTML = '';
+    if (dots) dots.innerHTML = '';
+    if (nameInp) nameInp.value = '';
+    syncSpgHistoryButtons();
+    return;
+  }
+  const fn = buildSmartPresetFn(DRAFT_SMART_PRESET);
+  const mocks = [
+    { id: '4k', groupId: 'res', txt: '4K' },
+    { id: 'dv', groupId: 'vis', txt: 'DV' },
+    { id: 'atth', groupId: 'aud', txt: 'ATMOS' },
+    { id: 'rm', groupId: 'qua', txt: 'REMUX' }
+  ];
+  pills.innerHTML = mocks.map(m => {
+    const p = fn(m);
+    const bg = String(p.tagStyle || '').includes('filled') && !parse(p.tagColor).bad ? css(p.tagColor) : 'transparent';
+    const bd = !parse(p.borderColor).bad ? css(p.borderColor) : 'transparent';
+    const fg = !parse(p.textColor).bad ? css(p.textColor) : (PRESET_THEME === 'L' ? '#111318' : '#FFFFFF');
+    return `<span class="preset-pill" style="background:${bg};--pbd:${bd};color:${fg}">${m.txt}</span>`;
+  }).join('');
+  if (dots) {
+    dots.innerHTML = (DRAFT_SMART_PRESET.palette || []).slice(0, 6).map(c =>
+      `<span class="spg-palette-dot" style="background:${esc(c.hex)}" title="${esc(c.name || '')} ${esc(c.hex)}"></span>`
+    ).join('');
+  }
+  if (nameInp && document.activeElement !== nameInp) nameInp.value = DRAFT_SMART_PRESET.name;
+  if (srcEl) srcEl.textContent = DRAFT_SMART_PRESET.source === 'api' ? 'The Color API' : 'Offline Fallback';
+  const saveBtn = $('#spg-save'), applyBtn = $('#spg-apply-now');
+  if (saveBtn) saveBtn.disabled = false;
+  if (applyBtn) applyBtn.disabled = false;
+  syncSpgHistoryButtons();
+}
+
+function syncMiniColorControl(pickerId, hexId, hex6) {
+  const clean = cleanHex6(hex6);
+  const hx = $('#' + hexId), pk = $('#' + pickerId);
+  if (hx) { hx.value = '#' + clean; hx.classList.remove('invalid'); }
+  if (pk) syncColorisInput(pk, '#FF' + clean);
+}
+
+function pickNonRepeating(list, lastVal) {
+  const pool = list.filter(x => x !== lastVal);
+  return pool[Math.floor(Math.random() * pool.length)] || list[0];
+}
+
+function makeSmartPresetName(seedName, mode, finish) {
+  const fin = SPG_FINISH_LABELS[finish] || '';
+  return `${seedName} ${fin || formatModeTitle(mode)} · ${formatModeTitle(mode).split(' ')[0]}`;
+}
+
+async function generateSmartPreset(opts = {}) {
+  const btn = $('#spg-gen');
+  const locked = opts.forceCurrentSeed || $('#spg-lock')?.checked;
+  const seedHex = locked ? cleanHex6($('#spg-seed-hex')?.value || '24B1E0') : pickFreshSeedHex();
+  syncMiniColorControl('spg-seed-picker', 'spg-seed-hex', seedHex);
+
+  const modeSel = $('#spg-mode')?.value || 'auto';
+  const finishSel = $('#spg-finish')?.value || 'auto';
+  const smartModes = ['analogic', 'triad', 'quad', 'analogic-complement', 'complement', 'monochrome-dark'];
+  const mode = modeSel === 'auto' ? pickNonRepeating(smartModes, LAST_SPG_MODE) : modeSel;
+  const finish = finishSel === 'auto' ? pickNonRepeating(SPG_FINISH_LIST, LAST_SPG_FINISH) : finishSel;
+  LAST_SPG_MODE = mode;
+  LAST_SPG_FINISH = finish;
+
+  const variantOffset = locked ? (++SPG_VARIANT_COUNTER) % 6 : 0;
+
+  const seq = ++SPG_REQ_SEQ;
+  if (btn) { btn.disabled = true; btn.textContent = 'Generating…'; }
+  try {
+    const scheme = await colorApiScheme(seedHex, mode, 6);
+    if (seq !== SPG_REQ_SEQ) return;
+    const baseName = makeSmartPresetName(scheme.seed.name, mode, finish);
+    const draft = {
+      id: 'custom_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+      name: baseName,
+      seedHex: cleanHex6(scheme.seed.hex),
+      mode,
+      finish,
+      svgMode: $('#spg-svg-mode')?.value || 'uniform',
+      shading: $('#spg-shading')?.value || 'flat',
+      spread: $('#spg-spread')?.value || 'per-group',
+      variantOffset,
+      palette: scheme.colors,
+      source: scheme.source
+    };
+    DRAFT_SMART_PRESET = draft;
+    SPG_HISTORY = SPG_HISTORY.slice(0, SPG_HIST_IDX + 1);
+    SPG_HISTORY.push(draft);
+    if (SPG_HISTORY.length > 25) SPG_HISTORY.shift();
+    SPG_HIST_IDX = SPG_HISTORY.length - 1;
+    renderSmartPresetPreview();
+  } finally {
+    if (seq === SPG_REQ_SEQ && btn) { btn.disabled = false; btn.textContent = 'Generate New'; }
+  }
+}
+
+function stepSmartPresetHistory(delta) {
+  const next = SPG_HIST_IDX + delta;
+  if (next < 0 || next >= SPG_HISTORY.length) return;
+  SPG_HIST_IDX = next;
+  DRAFT_SMART_PRESET = SPG_HISTORY[SPG_HIST_IDX];
+  syncMiniColorControl('spg-seed-picker', 'spg-seed-hex', DRAFT_SMART_PRESET.seedHex);
+  const svgSel = $('#spg-svg-mode'), shSel = $('#spg-shading'), spSel = $('#spg-spread');
+  if (svgSel && DRAFT_SMART_PRESET.svgMode) svgSel.value = DRAFT_SMART_PRESET.svgMode;
+  if (shSel && DRAFT_SMART_PRESET.shading) shSel.value = DRAFT_SMART_PRESET.shading;
+  if (spSel && DRAFT_SMART_PRESET.spread) spSel.value = DRAFT_SMART_PRESET.spread;
+  renderSmartPresetPreview();
+}
+
+function saveDraftSmartPreset() {
+  if (!DRAFT_SMART_PRESET) { toast('Generate a preset first'); return; }
+  const customInput = ($('#spg-name-input')?.value || '').trim();
+  const baseName = customInput || DRAFT_SMART_PRESET.name;
+  let finalName = baseName;
+  let suffix = 2;
+  while (CUSTOM_PRESETS.some(r => r.name.toLowerCase() === finalName.toLowerCase())) {
+    finalName = `${baseName} ${suffix++}`;
+  }
+  const rec = {
+    id: 'custom_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+    name: finalName,
+    seedHex: DRAFT_SMART_PRESET.seedHex,
+    mode: DRAFT_SMART_PRESET.mode,
+    finish: DRAFT_SMART_PRESET.finish,
+    svgMode: DRAFT_SMART_PRESET.svgMode || 'uniform',
+    shading: DRAFT_SMART_PRESET.shading || 'flat',
+    spread: DRAFT_SMART_PRESET.spread || 'per-group',
+    variantOffset: DRAFT_SMART_PRESET.variantOffset || 0,
+    palette: DRAFT_SMART_PRESET.palette.map(c => ({ hex: c.hex, name: c.name, contrast: c.contrast }))
+  };
+  CUSTOM_PRESETS.unshift(rec);
+  registerCustomPreset(rec);
+  PRESET_KEY = rec.id;
+  try { localStorage.setItem('nbl-style-preset', PRESET_KEY); } catch (_) {}
+  persistCustomPresets();
+  renderPresetGrid();
+  refreshQuickPresetSelects();
+  toast(`Saved preset "${rec.name}"`);
+}
+
+function applyStyleObjectToFilter(f, o) {
+  if (f.svgPreserveOriginal) {
+    const { textColor: _ignored, ...safe } = o;
+    Object.assign(f, safe);
+    applyPreserveMode(f);
+  } else {
+    Object.assign(f, o);
+    if (o.textColor !== undefined && isSvgFilter(f) && (isSvgDataUrl(f.imageURL) || isSvgDataUrl(f.svgSourceURL))) {
+      applyTextColorToFilter(f);
+    }
+  }
+}
+
+async function applyDraftSmartPresetNow() {
+  if (!DRAFT_SMART_PRESET) { toast('Generate a preset first'); return; }
+  const sc = $('#spg-scope')?.value || '';
+  const targets = S.filters.filter(f => !sc || f.groupId === sc);
+  if (!targets.length) { toast('No badges to style'); return; }
+  const fn = buildSmartPresetFn(DRAFT_SMART_PRESET);
+  targets.forEach(f => applyStyleObjectToFilter(f, fn(f)));
+  render();
+  const label = ($('#spg-name-input')?.value || '').trim() || DRAFT_SMART_PRESET.name;
+  toast(`${label} applied to ${targets.length} badge${targets.length === 1 ? '' : 's'}`);
+}
+
+/* ---- Color Lab: Pack Theme, Tier Ladder & Bulk Contrast ---- */
+let LAST_CL_SCHEME = null;
+
+function getEffectiveBadgeBg(f) {
+  const stageBg = PRESET_THEME === 'L' ? 'E9ECF2' : '0F0D14';
+  if (String(f.tagStyle || '') === 'bordered') return '#' + stageBg;
+  const tp = parse(f.tagColor);
+  if (tp.bad || tp.a < 24) return '#' + stageBg;
+  const comp = scComp(mk(tp.rgb, tp.a), stageBg);
+  return scHex(comp[0], comp[1], comp[2]);
+}
+
+function getBadgeContrastInfo(f) {
+  if (!f || f.svgPreserveOriginal) return null;
+  const fp = parse(f.textColor);
+  if (fp.bad) return null;
+  const effFill = getEffectiveBadgeBg(f);
+  const ratio = scContrast('#' + fp.rgb, effFill);
+  return { ratio, low: ratio < 4.5, effFill };
+}
+
+function countLowContrastBadges(list) {
+  return (list || []).reduce((acc, f) => {
+    const ci = getBadgeContrastInfo(f);
+    return acc + (ci && ci.low ? 1 : 0);
+  }, 0);
+}
+
+function updateContrastReadout() {
+  const el = $('#cl-contrast-count');
+  if (!el) return;
+  const sc = $('#cl-scope')?.value || '';
+  const targets = S.filters.filter(f => !sc || f.groupId === sc);
+  const low = countLowContrastBadges(targets);
+  el.textContent = targets.length
+    ? (low ? `${low} of ${targets.length} badge${targets.length === 1 ? '' : 's'} below 4.5:1 contrast` : `All ${targets.length} badge${targets.length === 1 ? '' : 's'} pass WCAG AA contrast`)
+    : 'Load or create badges to check contrast';
+}
+
+function setColorLabStatus(msg) {
+  const el = $('#cl-status');
+  if (el) el.textContent = msg;
+}
+
+function renderColorLabPreview() {
+  const box = $('#cl-preview'), pills = $('#cl-pills');
+  if (!box || !pills) return;
+  box.classList.toggle('is-light', PRESET_THEME === 'L');
+  const hex6 = cleanHex6($('#cl-seed-hex')?.value || '24B1E0');
+  const mode = $('#cl-mode')?.value || 'analogic';
+  const clFinish = $('#cl-finish')?.value || 'filled-border';
+  const clSvgMode = $('#cl-svg-mode')?.value || 'uniform';
+  const [clShading, clSpread] = ($('#cl-shading')?.value || 'flat|per-group').split('|');
+  const palette = LAST_CL_SCHEME?.colors?.length ? LAST_CL_SCHEME.colors : localSchemeFallback(hex6, mode, 5).colors;
+  const fn = buildSmartPresetFn({ seedHex: hex6, mode, finish: clFinish, svgMode: clSvgMode, shading: clShading, spread: clSpread, palette });
+  const mocks = [
+    { id: '4k', groupId: 'res', txt: '4K' },
+    { id: 'dv', groupId: 'vis', txt: 'DV' },
+    { id: 'atth', groupId: 'aud', txt: 'ATMOS' },
+    { id: 'rm', groupId: 'qua', txt: 'REMUX' }
+  ];
+  pills.innerHTML = mocks.map(m => {
+    const p = fn(m);
+    const bg = String(p.tagStyle || '').includes('filled') && !parse(p.tagColor).bad ? css(p.tagColor) : 'transparent';
+    const bd = !parse(p.borderColor).bad ? css(p.borderColor) : 'transparent';
+    const fg = !parse(p.textColor).bad ? css(p.textColor) : (PRESET_THEME === 'L' ? '#111318' : '#FFFFFF');
+    return `<span class="preset-pill" style="background:${bg};--pbd:${bd};color:${fg}">${m.txt}</span>`;
+  }).join('');
+}
+
+async function refreshColorLabSwatches(forceRefresh = false) {
+  const box = $('#cl-swatches'), nameEl = $('#cl-seed-name'), btn = $('#cl-refresh-swatches');
+  if (!box) return;
+  const hex6 = cleanHex6($('#cl-seed-hex')?.value || '24B1E0');
+  const mode = $('#cl-mode')?.value || 'analogic';
+  box.classList.add('is-loading');
+  box.classList.remove('just-refreshed');
+  if (btn && forceRefresh) { btn.disabled = true; btn.textContent = 'Refreshing…'; }
+  const seq = ++CL_REQ_SEQ;
+  setColorLabStatus(forceRefresh ? 'Refreshing palette live from The Color API…' : 'Fetching palette from The Color API…');
+  try {
+    const scheme = await colorApiScheme(hex6, mode, 5, forceRefresh);
+    if (seq !== CL_REQ_SEQ) return;
+    LAST_CL_SCHEME = scheme;
+    if (nameEl) nameEl.textContent = `${scheme.seed.name} · ${scheme.seed.hex}`;
+    box.innerHTML = scheme.colors.map(c =>
+      `<button type="button" class="cl-swatch-chip" data-cl-pick="${esc(c.hex)}" title="${esc(c.name)} (${esc(c.hex)}) — click to use as seed">` +
+      `<span class="cl-swatch-dot" style="background:${esc(c.hex)}"></span>` +
+      `<span class="cl-swatch-hex">${esc(c.hex)}</span></button>`
+    ).join('');
+    box.classList.remove('is-loading');
+    void box.offsetWidth;
+    box.classList.add('just-refreshed');
+    renderColorLabPreview();
+    const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    setColorLabStatus(scheme.source === 'api'
+      ? `${forceRefresh ? 'Refreshed' : 'Loaded'} ${scheme.colors.length} ${formatModeTitle(mode)} colors from The Color API · ${stamp}`
+      : `${forceRefresh ? 'Refreshed' : 'Generated'} ${scheme.colors.length} ${formatModeTitle(mode)} colors (offline fallback) · ${stamp}`);
+    if (forceRefresh) toast(`Palette refreshed (${scheme.seed.name} · ${formatModeTitle(mode)})`);
+  } finally {
+    if (seq === CL_REQ_SEQ) {
+      box.classList.remove('is-loading');
+      if (btn) { btn.disabled = false; btn.textContent = 'Refresh Palette'; }
+    }
+  }
+}
+
+async function applyColorLabTheme() {
+  const sc = $('#cl-scope')?.value || '';
+  const targets = S.filters.filter(f => !sc || f.groupId === sc);
+  if (!targets.length) { toast('No badges in target scope'); return; }
+  const hex6 = cleanHex6($('#cl-seed-hex')?.value || '24B1E0');
+  const mode = $('#cl-mode')?.value || 'analogic';
+  const btn = $('#cl-theme-apply');
+  if (btn) { btn.disabled = true; btn.textContent = 'Applying…'; }
+  try {
+    const scheme = await colorApiScheme(hex6, mode, 6);
+    LAST_CL_SCHEME = scheme;
+    const clFinish = $('#cl-finish')?.value || 'filled-border';
+    const clSvgMode = $('#cl-svg-mode')?.value || 'uniform';
+    const [clShading, clSpread] = ($('#cl-shading')?.value || 'flat|per-group').split('|');
+    const tempRec = { seedHex: hex6, mode, finish: clFinish, svgMode: clSvgMode, shading: clShading, spread: clSpread, palette: scheme.colors };
+    const fn = buildSmartPresetFn(tempRec);
+    targets.forEach(f => applyStyleObjectToFilter(f, fn(f)));
+    render();
+    updateContrastReadout();
+    setColorLabStatus(`Applied ${scheme.seed.name} (${formatModeTitle(mode)}) to ${targets.length} badges (${scheme.source === 'api' ? 'The Color API' : 'offline fallback'}).`);
+    toast(`Theme applied to ${targets.length} badge${targets.length === 1 ? '' : 's'}`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Apply Theme'; }
+  }
+}
+
+async function applyTierLadder() {
+  const sc = $('#cl-scope')?.value || '';
+  const targets = S.filters.filter(f => !sc || f.groupId === sc);
+  if (!targets.length) { toast('No badges in target scope'); return; }
+  const hex6 = cleanHex6($('#cl-seed-hex')?.value || '24B1E0');
+  const mode = $('#cl-ladder-mode')?.value || 'monochrome-dark';
+  const dir = $('#cl-ladder-dir')?.value || 'high-first';
+  const btn = $('#cl-ladder-apply');
+  if (btn) { btn.disabled = true; btn.textContent = 'Applying…'; }
+  try {
+    const byGroup = new Map();
+    targets.forEach(f => {
+      const gid = String(f.groupId || '__ungrouped__');
+      if (!byGroup.has(gid)) byGroup.set(gid, []);
+      byGroup.get(gid).push(f);
+    });
+    const longestGroup = Math.max(...Array.from(byGroup.values()).map(arr => arr.length));
+    const stepCount = Math.max(2, Math.min(10, longestGroup));
+    const scheme = await colorApiScheme(hex6, mode, stepCount);
+    const ramp = dir === 'high-first' ? [...scheme.colors].reverse() : [...scheme.colors];
+    byGroup.forEach(groupFilters => {
+      const n = groupFilters.length;
+      groupFilters.forEach((f, idx) => {
+        const pos = n === 1 ? 0 : Math.round((idx / (n - 1)) * (ramp.length - 1));
+        const step = ramp[pos];
+        const fillHex = cleanHex6(step.hex);
+        const borderHex = scLum('#' + fillHex) > 0.45 ? scMix('#' + fillHex, '#000000', 0.25) : scMix('#' + fillHex, '#FFFFFF', 0.28);
+        const clSvgMode = $('#cl-svg-mode')?.value || 'uniform';
+        const ladderStyle = {
+          tagColor: scA(fillHex, 'FF'),
+          borderColor: scA(borderHex, 'FF'),
+          tagStyle: 'filled and bordered'
+        };
+        const tc = resolveSmartTextColor(clSvgMode, '#' + fillHex, step.contrast || '#FFFFFF', PRESET_THEME);
+        if (tc !== undefined) ladderStyle.textColor = tc;
+        applyStyleObjectToFilter(f, ladderStyle);
+      });
+    });
+    render();
+    updateContrastReadout();
+    setColorLabStatus(`Applied ${formatModeTitle(mode)} tier ladder (${stepCount} steps) across ${targets.length} badges (${scheme.source === 'api' ? 'The Color API' : 'offline fallback'}).`);
+    toast(`Tier ladder applied to ${targets.length} badge${targets.length === 1 ? '' : 's'}`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Apply Tier Ladder to Scope'; }
+  }
+}
+
+async function fixBadgeContrastBatch(targets) {
+  if (!targets || !targets.length) {
+    toast('No badges to check');
+    return 0;
+  }
+  const candidates = targets.map(f => ({ f, info: getBadgeContrastInfo(f) })).filter(x => x.info && x.info.low);
+  if (!candidates.length) {
+    toast('All badges already pass WCAG AA contrast');
+    return 0;
+  }
+  const uniqueFills = [...new Set(candidates.map(x => cleanHex6(x.info.effFill)))];
+  const lookup = new Map();
+  await Promise.all(uniqueFills.map(async hx => {
+    const res = await colorApiId(hx);
+    lookup.set(hx, res);
+  }));
+  candidates.forEach(({ f, info }) => {
+    const fill6 = cleanHex6(info.effFill);
+    const apiRec = lookup.get(fill6);
+    let pick = apiRec?.contrast || bestContrastHex(fill6);
+    if (scContrast(pick, '#' + fill6) < 4.5) pick = bestContrastHex(fill6);
+    f.textColor = scA(pick, 'FF');
+    if (isSvgFilter(f) && (isSvgDataUrl(f.imageURL) || isSvgDataUrl(f.svgSourceURL))) {
+      applyTextColorToFilter(f);
+    }
+  });
+  render();
+  updateContrastReadout();
+  toast(`Fixed text/SVG contrast on ${candidates.length} badge${candidates.length === 1 ? '' : 's'}`);
+  return candidates.length;
+}
+
+/* ---- Per-Badge Harmonize, Auto-Contrast & Live Companion Swatch Bar ---- */
+function getBadgeSeedRgb(f) {
+  const tp = parse(f.tagColor);
+  if (!tp.bad && tp.a >= 24 && String(f.tagStyle || '') !== 'bordered') return tp.rgb;
+  const bp = parse(f.borderColor);
+  if (!bp.bad && bp.a >= 24) return bp.rgb;
+  return '24B1E0';
+}
+
+function updateCardColorInputs(card, f) {
+  if (!card || !f) return;
+  ['tagColor', 'borderColor', 'textColor'].forEach(k => {
+    const v = f[k];
+    const hx = card.querySelector(`input[data-k="${k}"][data-p="hex"]`);
+    const pk = card.querySelector(`input[data-k="${k}"][data-p="pick"]`);
+    if (hx) { hx.value = v || ''; hx.classList.remove('invalid'); }
+    if (pk) syncColorisInput(pk, v);
+    const wrap = hx && hx.closest('.color-control');
+    const tag = wrap && wrap.querySelector('.alpha-tag');
+    const p = parse(v);
+    if (tag) tag.textContent = p.bad ? '—' : Math.round(p.a / 2.55) + '%';
+  });
+  const styleSel = card.querySelector('select[data-k="tagStyle"]');
+  if (styleSel && f.tagStyle && styleSel.value !== f.tagStyle) styleSel.value = f.tagStyle;
+  const cname = card.querySelector('.badge-color-name');
+  if (cname) {
+    const seedRgb = getBadgeSeedRgb(f);
+    const dot = cname.querySelector('.badge-color-dot');
+    if (dot) dot.style.background = '#' + seedRgb;
+  }
+  const pvw = card.querySelector('.pvw');
+  if (pvw) pvw.replaceChildren(chip(f));
+  imgRow(card, f);
+  updateSingleStageChip(f);
+  updateGlobalSvgUI();
+  updateSizeBadge();
+}
+
+async function renderCompanionSwatchesForCard(card, f, idx) {
+  const bar = card.querySelector(`[data-cbar="${idx}"]`);
+  const box = card.querySelector(`[data-cswatches="${idx}"]`);
+  const modeSel = card.querySelector(`[data-cmode="${idx}"]`);
+  if (!bar || !box) return;
+  const seq = (card._swSeq = (card._swSeq || 0) + 1);
+  const seed = getBadgeSeedRgb(f);
+  const mode = modeSel ? modeSel.value : 'analogic';
+  box.innerHTML = '<span class="hint" style="grid-column:1/-1;font-size:11px">Loading swatches…</span>';
+  const scheme = await colorApiScheme(seed, mode, 5);
+  if (card._swSeq !== seq || card.isConnected === false) return;
+  const nameTxt = card.querySelector(`[data-cname="${idx}"] .cname-txt`);
+  if (nameTxt) nameTxt.textContent = scheme.seed.name;
+  box.innerHTML = scheme.colors.map(c =>
+    `<button type="button" class="clr-companion-btn" data-swatch-hex="${esc(c.hex)}" data-swatch-idx="${idx}" title="${esc(c.name)} (${esc(c.hex)})">` +
+    `<span class="dot" style="background:${esc(c.hex)}"></span>` +
+    `<span class="lbl">${esc(c.hex)}</span></button>`
+  ).join('');
+}
+
+async function harmonizeSingleBadge(card, f, idx) {
+  const seed = getBadgeSeedRgb(f);
+  const effFill = getEffectiveBadgeBg(f);
+  const scheme = await colorApiScheme(seed, 'analogic', 5);
+  const accent = scheme.colors[Math.min(3, scheme.colors.length - 1)]?.hex || ('#' + seed);
+  let borderHex = scContrast(accent, effFill) >= 2.6
+    ? accent
+    : (scLum(effFill) > 0.45 ? scDarken(accent, effFill, 3.2) : scLighten(accent, effFill, 3.2));
+  let textHex = scheme.seed.contrast || bestContrastHex(effFill);
+  if (scContrast(textHex, effFill) < 4.5) textHex = bestContrastHex(effFill);
+
+  f.borderColor = scA(borderHex, 'FF');
+  if (!f.svgPreserveOriginal) {
+    f.textColor = scA(textHex, 'FF');
+    if (isSvgFilter(f) && (isSvgDataUrl(f.imageURL) || isSvgDataUrl(f.svgSourceURL))) {
+      applyTextColorToFilter(f);
+    }
+  }
+  if (card && card.isConnected !== false) {
+    const nameTxt = card.querySelector(`[data-cname="${idx}"] .cname-txt`);
+    if (nameTxt) nameTxt.textContent = scheme.seed.name;
+    updateCardColorInputs(card, f);
+  } else {
+    updateSingleStageChip(f);
+    updateGlobalSvgUI();
+    updateSizeBadge();
+  }
+  commit();
+  updateContrastReadout();
+  toast(`Harmonized "${f.name || f.id}" (${scheme.seed.name})`);
+}
+
+async function autoContrastSingleBadge(card, f, idx) {
+  if (f.svgPreserveOriginal) { toast('Disable "Keep original SVG colors" first'); return; }
+  const effFill = getEffectiveBadgeBg(f);
+  const info = await colorApiId(effFill.slice(1));
+  let pick = info.contrast || bestContrastHex(effFill);
+  if (scContrast(pick, effFill) < 4.5) pick = bestContrastHex(effFill);
+  f.textColor = scA(pick, 'FF');
+  if (isSvgFilter(f) && (isSvgDataUrl(f.imageURL) || isSvgDataUrl(f.svgSourceURL))) {
+    applyTextColorToFilter(f);
+  }
+  if (card && card.isConnected !== false) {
+    const nameTxt = card.querySelector(`[data-cname="${idx}"] .cname-txt`);
+    if (nameTxt) nameTxt.textContent = info.name;
+    updateCardColorInputs(card, f);
+  } else {
+    updateSingleStageChip(f);
+    updateGlobalSvgUI();
+    updateSizeBadge();
+  }
+  commit();
+  updateContrastReadout();
+  toast(`Auto-contrast text set (${info.name})`);
+}
+
+/* ---- Wire Color API, Smart Preset Generator & Color Lab Events ---- */
+function wireMiniColorPair(pickerId, hexId, onChange) {
+  const pk = $('#' + pickerId), hx = $('#' + hexId);
+  const handlePick = () => {
+    const argb = cssColorToArgb(pk.value);
+    if (!argb) return;
+    const rgb6 = cleanHex6(argb);
+    const fill = pk.closest('.clr-swatch-box')?.querySelector('.clr-swatch-fill');
+    if (fill) fill.style.background = '#' + rgb6;
+    if (hx) { hx.value = '#' + rgb6; hx.classList.remove('invalid'); }
+    if (onChange) onChange(rgb6);
+  };
+  if (pk) {
+    pk.addEventListener('input', handlePick);
+    pk.addEventListener('change', handlePick);
+  }
+  if (hx) hx.addEventListener('input', () => {
+    const q = parse(hx.value);
+    if (q.bad) { hx.classList.add('invalid'); return; }
+    hx.classList.remove('invalid');
+    if (pk) syncColorisInput(pk, '#FF' + q.rgb);
+    if (onChange) onChange(q.rgb);
+  });
+}
+
+let SPG_SEED_TIMER = 0;
+wireMiniColorPair('spg-seed-picker', 'spg-seed-hex', () => {
+  const lock = $('#spg-lock');
+  if (lock) lock.checked = true;
+  clearTimeout(SPG_SEED_TIMER);
+  SPG_SEED_TIMER = setTimeout(() => generateSmartPreset({ forceCurrentSeed: true }), 180);
+});
+wireMiniColorPair('cl-seed-picker', 'cl-seed-hex', () => { refreshColorLabSwatches(); });
+
+$('#spg-gen')?.addEventListener('click', () => generateSmartPreset());
+$('#spg-save')?.addEventListener('click', () => saveDraftSmartPreset());
+$('#spg-apply-now')?.addEventListener('click', () => applyDraftSmartPresetNow());
+$('#spg-prev')?.addEventListener('click', () => stepSmartPresetHistory(-1));
+$('#spg-next')?.addEventListener('click', () => stepSmartPresetHistory(1));
+$('#spg-name-input')?.addEventListener('input', e => {
+  if (DRAFT_SMART_PRESET) DRAFT_SMART_PRESET.name = e.target.value;
+});
+$('#spg-mode')?.addEventListener('change', () => {
+  if (DRAFT_SMART_PRESET) generateSmartPreset({ forceCurrentSeed: true });
+});
+$('#spg-finish')?.addEventListener('change', e => {
+  if (!DRAFT_SMART_PRESET) return;
+  const val = e.target.value;
+  if (val === 'auto') {
+    generateSmartPreset({ forceCurrentSeed: true });
+    return;
+  }
+  DRAFT_SMART_PRESET.finish = val;
+  const seedName = DRAFT_SMART_PRESET.palette?.[0]?.name || localColorName(DRAFT_SMART_PRESET.seedHex);
+  DRAFT_SMART_PRESET.name = makeSmartPresetName(seedName, DRAFT_SMART_PRESET.mode, val);
+  const nameInp = $('#spg-name-input');
+  if (nameInp) nameInp.value = DRAFT_SMART_PRESET.name;
+  renderSmartPresetPreview();
+});
+$('#spg-svg-mode')?.addEventListener('change', e => {
+  if (!DRAFT_SMART_PRESET) return;
+  DRAFT_SMART_PRESET.svgMode = e.target.value;
+  renderSmartPresetPreview();
+});
+$('#spg-shading')?.addEventListener('change', e => {
+  if (!DRAFT_SMART_PRESET) return;
+  DRAFT_SMART_PRESET.shading = e.target.value;
+  renderSmartPresetPreview();
+});
+$('#spg-spread')?.addEventListener('change', e => {
+  if (!DRAFT_SMART_PRESET) return;
+  DRAFT_SMART_PRESET.spread = e.target.value;
+  renderSmartPresetPreview();
+});
+
+$('#cl-mode')?.addEventListener('change', () => refreshColorLabSwatches(false));
+$('#cl-finish')?.addEventListener('change', () => renderColorLabPreview());
+$('#cl-svg-mode')?.addEventListener('change', () => renderColorLabPreview());
+$('#cl-shading')?.addEventListener('change', () => renderColorLabPreview());
+$('#cl-scope')?.addEventListener('change', () => updateContrastReadout());
+let CL_VARIATION_STEP = 0;
+function nudgeSeedColor(hex6) {
+  const [h, s, l] = rgbToHsl(...scRgb(cleanHex6(hex6)));
+  const hueOffsets = [22, -22, 38, -38, 14, -14];
+  const lumOffsets = [6, -6, 10, -8, 4, -4];
+  const step = CL_VARIATION_STEP++ % hueOffsets.length;
+  const nh = (h + hueOffsets[step] + 360) % 360;
+  const ns = Math.max(36, Math.min(92, s + (step % 2 === 0 ? 6 : -6)));
+  const nl = Math.max(24, Math.min(72, l + lumOffsets[step]));
+  return hslToHex(nh, ns, nl).slice(1);
+}
+$('#cl-refresh-swatches')?.addEventListener('click', () => {
+  const cur = cleanHex6($('#cl-seed-hex')?.value || '24B1E0');
+  const next = nudgeSeedColor(cur);
+  syncMiniColorControl('cl-seed-picker', 'cl-seed-hex', next);
+  refreshColorLabSwatches(true);
+});
+$('#cl-random-seed')?.addEventListener('click', () => {
+  const fresh = pickFreshSeedHex();
+  syncMiniColorControl('cl-seed-picker', 'cl-seed-hex', fresh);
+  refreshColorLabSwatches(true);
+});
+$('#cl-theme-apply')?.addEventListener('click', () => applyColorLabTheme());
+$('#cl-ladder-apply')?.addEventListener('click', () => applyTierLadder());
+$('#cl-contrast-fix')?.addEventListener('click', async () => {
+  const sc = $('#cl-scope')?.value || '';
+  const targets = S.filters.filter(f => !sc || f.groupId === sc);
+  await fixBadgeContrastBatch(targets);
+});
+$('#cl-swatches')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-cl-pick]');
+  if (!b) return;
+  const hex6 = cleanHex6(b.dataset.clPick);
+  syncMiniColorControl('cl-seed-picker', 'cl-seed-hex', hex6);
+  refreshColorLabSwatches(false);
+  toast(`Color Lab seed set to #${hex6}`);
+});
+document.querySelectorAll('.tab-btn[data-tab="smartgen"]').forEach(b => b.addEventListener('click', () => {
+  if (!DRAFT_SMART_PRESET) generateSmartPreset();
+}));
+document.querySelectorAll('.tab-btn[data-tab="colorlab"]').forEach(b => b.addEventListener('click', () => {
+  if (!$('#cl-swatches')?.childElementCount) refreshColorLabSwatches(false);
+  updateContrastReadout();
+}));
+$('#health-fix-contrast')?.addEventListener('click', async () => {
+  await fixBadgeContrastBatch(S.filters);
+  openHealth(HEALTH_ACTION);
+});
+
+document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => {
+  renderSmartPresetPreview();
+  renderColorLabPreview();
+  updateContrastReadout();
+}));
+
+$('#list').addEventListener('click', async e => {
+  const harm = e.target.closest('[data-harmonize]');
+  if (harm) {
+    const idx = +harm.dataset.harmonize, f = S.filters[idx], card = harm.closest('.card');
+    if (f && card) { harm.disabled = true; try { await harmonizeSingleBadge(card, f, idx); } finally { harm.disabled = false; } }
+    return;
+  }
+  const ac = e.target.closest('[data-autocontrast]');
+  if (ac) {
+    const idx = +ac.dataset.autocontrast, f = S.filters[idx], card = ac.closest('.card');
+    if (f && card) { ac.disabled = true; try { await autoContrastSingleBadge(card, f, idx); } finally { ac.disabled = false; } }
+    return;
+  }
+  const sw = e.target.closest('[data-swatches]');
+  if (sw) {
+    const idx = +sw.dataset.swatches, f = S.filters[idx], card = sw.closest('.card');
+    const bar = card && card.querySelector(`[data-cbar="${idx}"]`);
+    if (bar && f) {
+      bar.hidden = !bar.hidden;
+      if (!bar.hidden) await renderCompanionSwatchesForCard(card, f, idx);
+    }
+    return;
+  }
+  const pick = e.target.closest('[data-swatch-hex]');
+  if (pick) {
+    const idx = +pick.dataset.swatchIdx, f = S.filters[idx], card = pick.closest('.card');
+    if (!f || !card) return;
+    const target = card.querySelector(`[data-ctarget="${idx}"]`)?.value || 'borderColor';
+    if (target === 'textColor' && f.svgPreserveOriginal) { toast('Disable "Keep original SVG colors" first'); return; }
+    const curP = parse(f[target]);
+    const alpha = (curP.bad || curP.a < 24) ? 255 : curP.a;
+    f[target] = mk(cleanHex6(pick.dataset.swatchHex), alpha);
+    if (target === 'tagColor' && String(f.tagStyle || '') === 'bordered') {
+      f.tagStyle = 'filled and bordered';
+    }
+    if (target === 'textColor' && !f.svgPreserveOriginal && isSvgFilter(f) && (isSvgDataUrl(f.imageURL) || isSvgDataUrl(f.svgSourceURL))) {
+      applyTextColorToFilter(f);
+    }
+    const nameTxt = card.querySelector(`[data-cname="${idx}"] .cname-txt`);
+    if (nameTxt) nameTxt.textContent = localColorName(getBadgeSeedRgb(f));
+    updateCardColorInputs(card, f);
+    commit();
+    updateContrastReadout();
+    toast(`Applied ${pick.dataset.swatchHex} to ${target === 'tagColor' ? 'fill' : target === 'borderColor' ? 'border' : 'text/SVG'}`);
+  }
+});
+
+$('#list').addEventListener('change', async e => {
+  const cm = e.target.closest('[data-cmode]');
+  if (!cm) return;
+  const idx = +cm.dataset.cmode, f = S.filters[idx], card = cm.closest('.card');
+  if (f && card) await renderCompanionSwatchesForCard(card, f, idx);
+});
+
+loadCustomPresets();
+
 /* ---- Startup & Session Restore ---- */
 try { const v = localStorage.getItem('nbl-style-preset'); if (v && PRE[v]) PRESET_KEY = v; } catch (_) {}
 $('#tools-details').addEventListener('toggle', e => {
-  if (e.target.open && !$('#preset-grid').childElementCount) renderPresetGrid();
+  if (e.target.open) {
+    if (!$('#preset-grid').childElementCount) renderPresetGrid();
+    if (!DRAFT_SMART_PRESET) generateSmartPreset();
+    if (!$('#cl-swatches').childElementCount) refreshColorLabSwatches();
+    updateContrastReadout();
+  }
 });
 setSz();
 
