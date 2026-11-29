@@ -338,7 +338,7 @@ function removeLayer(id){const f=findParent(id);if(!f)return false;const removed
 function deleteLayerById(id){const target=findLayer(id);if(!target)return;if(isEffectivelyLocked(target)){status('This layer is locked directly or by a locked parent group. Unlock its parent before deleting it.','warn');return;}if(pathInsetPreviewState)resetPathInsetPreview(true);if(!findLayer(id))return;snap();removeLayer(id);if(selectedId===id||!findLayer(selectedId))selectedId=[...selectedIds].find(x=>findLayer(x))||null;selectedIds=new Set([...selectedIds].filter(x=>findLayer(x)));if(!selectedIds.size&&selectedId)selectedIds.add(selectedId);if(pathEditId===id)pathEditId=null;if(keyObjectId&&!findLayer(keyObjectId))keyObjectId=null;render();status('Layer deleted.','ok');}
 function deleteSelectedLayers(){if(pathInsetPreviewState)resetPathInsetPreview(true);const picked=selectedRoots();if(!picked.length)return;const names=picked.length===1?picked[0].name:`${picked.length} selected layers`;snap();picked.forEach(l=>removeLayer(l.id));selectedId=null;selectedIds.clear();pathEditId=null;if(keyObjectId&&!findLayer(keyObjectId))keyObjectId=null;render();status(`${names} deleted.`,'ok');}
 function shiftRootLayer(l,dx,dy){l.x=num(l.x)+dx;l.y=num(l.y)+dy;if(l.type==='line'){l.x2=num(l.x2)+dx;l.y2=num(l.y2)+dy;}}
-function getArtworkBounds(){const hasVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(hasVisible));const visible=layers.filter(hasVisible);if(!visible.length)return null;const bs=visible.map(l=>getLayerWorldBounds(l)||visualBounds(l)).filter(b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite));if(!bs.length)return null;const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),right=Math.max(...bs.map(b=>b.x+b.w)),bottom=Math.max(...bs.map(b=>b.y+b.h));return{x,y,w:right-x,h:bottom-y};}
+function getArtworkBounds(){const hasVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(hasVisible));const visible=layers.filter(hasVisible);if(!visible.length)return null;const bs=visible.map(l=>getAccurateLayerBounds(l)).filter(b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite));if(!bs.length)return null;const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),right=Math.max(...bs.map(b=>b.x+b.w)),bottom=Math.max(...bs.map(b=>b.y+b.h));return{x,y,w:right-x,h:bottom-y};}
 function hasVisibleLockedLayer(layer){if(!layer||layer.visible===false||num(layer.opacity,1)<=0)return false;if(layer.locked)return true;return layer.type==='group'&&(layer.children||[]).some(hasVisibleLockedLayer);}
 function requireUnlockedVisibleArtwork(action){if(layers.some(hasVisibleLockedLayer)){status(`Unlock all visible layers before ${action}. Locked artwork has been left untouched.`,'error');return false;}return true;}
 // Auto Center uses two different measurements for two different jobs:
@@ -547,7 +547,7 @@ function centerSelectedTextAutomatically(textLayers,forceCommonBaseline=false){
  return measured.map((x,i)=>({layer:x.layer,dx:sharedDx==null?W/2-(x.bounds.x+x.bounds.w/2):sharedDx,dy:(H/2+offsets[i])-x.baseline.y}));
 }
 function unionWorldBounds(items){
- const boxes=items.map(l=>getLayerWorldBounds(l)||visualBounds(l)).filter(b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>=0&&b.h>=0);
+ const boxes=items.map(l=>getAccurateLayerBounds(l)).filter(b=>b&&[b.x,b.y,b.w,b.h].every(Number.isFinite)&&b.w>=0&&b.h>=0);
  if(!boxes.length)return null;
  const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y)),right=Math.max(...boxes.map(b=>b.x+b.w)),bottom=Math.max(...boxes.map(b=>b.y+b.h));
  return{x,y,w:right-x,h:bottom-y};
@@ -588,7 +588,7 @@ function containsVisibleText(l){if(!l||l.visible===false||num(l.opacity,1)<=0)re
 function areTextLayersOneHorizontalRun(textLayers,iconRoots=[]){
  if(!Array.isArray(textLayers)||textLayers.length<=1)return true;
  const records=textLayers.map(layer=>({layer,bounds:getLayerWorldBounds(layer)||visualBounds(layer),metrics:measureAutomaticTextBaseline(layer)}));
- const iconRecords=(iconRoots||[]).map(layer=>({layer,bounds:getLayerWorldBounds(layer)||visualBounds(layer)})).filter(r=>r.bounds&&r.bounds.w>0&&r.bounds.h>0);
+  const iconRecords=(iconRoots||[]).map(layer=>({layer,bounds:getAccurateLayerBounds(layer)})).filter(r=>r.bounds&&r.bounds.w>0&&r.bounds.h>0);
  if(records.some(r=>!r.bounds||!(r.bounds.w>0&&r.bounds.h>0)||!Number.isFinite(r.metrics?.baseline?.y)))return false;
  // Row membership is a local/adjacent relationship. Comparing every pair made
  // a long row fail simply because its first and last labels were far apart.
@@ -698,7 +698,7 @@ function setLayerOriginWorld(layer,x,y){
 function scaleLayerWorldAbout(layer,factor,pivot){
  if(!Number.isFinite(factor)||factor<=0)return false;
  if(Math.abs(factor-1)<0.0001)return true;
- const node=getLayerNode(layer.id),matrix=node&&getCanvasRelativeMatrix(node);if(!matrix)return false;
+  const node=getLayerNode(layer.id),matrix=node&&(getIconMatchCanvasMatrix(node)||getCanvasRelativeMatrix(node));if(!matrix)return false;
  const origin={x:matrix.e,y:matrix.f},target={x:pivot.x+(origin.x-pivot.x)*factor,y:pivot.y+(origin.y-pivot.y)*factor};
  const sx=num(layer.scaleX,100)*factor,sy=num(layer.scaleY,100)*factor;if(sx<.01||sx>10000||sy<.01||sy>10000)return false;
  layer.scaleX=Number(sx.toFixed(6));layer.scaleY=Number(sy.toFixed(6));return setLayerOriginWorld(layer,Number(target.x.toFixed(6)),Number(target.y.toFixed(6)));
@@ -735,7 +735,7 @@ function supportsNativeStrokeBBox(){
 }
 function getIconSizeMatchBounds(layer){
  if(!layer||!isLayerEffectivelyAvailable(layer))return null;
- if(layer.iconPixelBounds&&layer.iconPixelBoundsKey===fallbackLayerSignature(layer))return {...layer.iconPixelBounds};
+ const cached=getCachedIconBoundsWorld(layer);if(cached)return cached;
  const outer=getLayerNode(layer.id);if(!outer||typeof outer.querySelectorAll!=='function')return null;
  const outerMatrix=getIconMatchCanvasMatrix(outer);if(!outerMatrix||![outerMatrix.a,outerMatrix.b,outerMatrix.c,outerMatrix.d,outerMatrix.e,outerMatrix.f].every(Number.isFinite))return null;
  let result=null;const selector='path,rect,circle,ellipse,line,polyline,polygon,text,image,use';
@@ -796,7 +796,7 @@ function iconMatchContainsUnsupportedEffects(layer){
   if(layer.type==='svg'){
    const markup=String(layer.markup||'');
    if(/<(?:mask|filter)\b|\b(?:mask|filter)\s*=/i.test(markup))return true;
-   if(/<(?:clipPath)\b|\bclip-path\s*=/i.test(markup)&&!(layer.iconPixelBounds&&layer.iconPixelBoundsKey===fallbackLayerSignature(layer)))return true;
+    if(/<(?:clipPath)\b|\bclip-path\s*=/i.test(markup)&&!(layer.iconPixelBounds&&layer.iconPixelBoundsKey===fallbackContentSignature(layer)))return true;
   }
  return layer.type==='group'&&(layer.children||[]).some(iconMatchContainsUnsupportedEffects);
 }
@@ -813,12 +813,12 @@ function updateIconSizeMatchControls(){
  const button=$('bcMatchIconSizes'),info=$('bcIconSizeMatchReference');if(!button||!info)return;
   const ref=findLayer(keyObjectId),roots=selectedRoots();
    for(const layer of roots){
-     if(layer?.type!=='svg'||!/\bclip-path\s*=/i.test(String(layer.markup||''))||(layer.iconPixelBounds&&layer.iconPixelBoundsKey===fallbackLayerSignature(layer))||layer._pixelBoundsPending)continue;
-    const signature=fallbackLayerSignature(layer);
-    if(layer._pixelBoundsSignature!==signature){layer._pixelBoundsSignature=signature;layer._pixelBoundsAttempts=0;}
-    if(layer._pixelBoundsAttempts>=2)continue;
-    layer._pixelBoundsAttempts++;layer._pixelBoundsPending=true;
-    measureLayerPixelBounds(layer).then(ok=>{layer._pixelBoundsPending=false;if(ok)delete layer._pixelBoundsAttempts;updateIconSizeMatchControls();});
+      if(layer?.type!=='svg'||!/\bclip-path\s*=/i.test(String(layer.markup||''))||(layer.iconPixelBounds&&layer.iconPixelBoundsKey===fallbackContentSignature(layer))||layer._pixelBoundsPending)continue;
+     const signature=fallbackContentSignature(layer);
+     if(layer._pixelBoundsSignature!==signature){layer._pixelBoundsSignature=signature;layer._pixelBoundsAttempts=0;}
+     if(layer._pixelBoundsAttempts>=2)continue;
+     layer._pixelBoundsAttempts++;layer._pixelBoundsPending=true;
+     measureLayerPixelBounds(layer).then(()=>{layer._pixelBoundsPending=false;updateIconSizeMatchControls();});
    }
   const selectedRef=!!ref&&roots.some(layer=>layer.id===ref.id);
  const refAvailable=!!ref&&isLayerEffectivelyAvailable(ref)&&isIconSizeMatchLayer(ref);
@@ -833,10 +833,11 @@ function updateIconSizeMatchControls(){
 function restoreIconMatchLayer(layer,snapshot){
  if(!layer||!snapshot)return;for(const key of Object.keys(layer))delete layer[key];Object.assign(layer,clone(snapshot));
 }
-function matchSelectedIconSizes(){
+async function matchSelectedIconSizes(){
  clearInsetPreviewBeforeLayout();
  const reference=findLayer(keyObjectId);if(!reference){status('Choose a reference icon first. Select it and click the ★ key control in the layer list. Nothing was changed.','warn');return;}
  const selectedLayers=[...selectedIds].map(id=>findLayer(id)).filter(Boolean);
+ await Promise.all(selectedLayers.map(ensureAccurateBounds));
  const hasSelectedAncestor=layer=>{let parent=findParent(layer.id)?.parent;while(parent){if(selectedIds.has(parent.id))return true;parent=findParent(parent.id)?.parent;}return false;};
  const roots=selectedLayers.filter(layer=>!hasSelectedAncestor(layer));
  if(!roots.some(layer=>layer.id===reference.id)){status('The reference icon must be part of the current selection. Nothing was changed.','warn');return;}
@@ -2935,7 +2936,7 @@ async function matchSelectedVisualThickness(){
 }
 
 function getSmartIconAlignmentBounds(layer){
- return getIconSizeMatchBounds(layer)||getLayerWorldBounds(layer)||visualBounds(layer);
+ return getAccurateLayerBounds(layer);
 }
 function classifyScalableIconRoots(iconRoots,textBounds,capHeight,textLayers=[],selectionExplicit=false){
  const accepted=[],textRecords=textLayers.map(layer=>({layer,b:getLayerWorldBounds(layer)||visualBounds(layer)})).filter(r=>r.b&&r.b.w>0&&r.b.h>0).sort((a,b)=>a.b.x-b.b.x);
@@ -3087,6 +3088,7 @@ async function centerArtwork(forceCommonBaseline=false){
   if(roots.some(root=>hasVisibleLockedLayer(root))){status('Unlock the selected layers before Auto Center. Unselected locked layers are not affected.','error');return;}
   let available=roots.filter(isLayerEffectivelyAvailable);
   if(!available.length){status('The selected artwork is hidden or unavailable.','error');return;}
+  await Promise.all(available.map(ensureAccurateBounds));
   const fontState=await prepareVisibleOpticalFonts();if(fontState.loaded)render();
   const parts=getCompositionParts(available,selectionExplicit);
   const textIsOneRow=areTextLayersOneHorizontalRun(parts.textLayers,parts.iconRoots);
@@ -3119,7 +3121,7 @@ async function centerArtwork(forceCommonBaseline=false){
     else if(result.iconMatchedGroups>0&&result.iconMatchSkipped)iconMessage=`${result.iconMatchedGroups} of ${result.iconCount} icon units matched individually; ${result.iconCount-result.iconMatchedGroups-result.iconAlreadyMatched} skipped safely`;
     else if(result.iconMatchedGroups>0)iconMessage=`${result.iconMatchedGroups} of ${result.iconCount} icon units independently matched to text cap height`;
     else if(result.iconAlreadyMatched>0)iconMessage=`${result.iconAlreadyMatched} icon units already matched; all aligned independently`;
-    else iconMessage=`${result.iconCount} icon units aligned; sizes preserved for safety`;
+    else iconMessage=`${result.iconCount} icon units aligned; sizes preserved for safety${result.iconSkippedDetails?.length?` (${result.iconSkippedDetails.join('; ')})`:''}`;
     const actionLabel=forceCommonBaseline?'Common baseline':'Smart Auto Center';
     status(`${actionLabel}: ${result.textCount} text layer${result.textCount===1?'':'s'} ${forceCommonBaseline?'matched to one shared baseline':'optically centered'}; ${iconMessage}. Composition centered. Text size was preserved.`, 'ok');return;
    }
@@ -3146,16 +3148,17 @@ async function centerArtwork(forceCommonBaseline=false){
  }catch(err){status(`Auto Center could not finish: ${err.message||err}`,'error');}
  finally{centerArtworkRunning=false;}
 }
-function autoWidthToArtwork(){clearInsetPreviewBeforeLayout();if(!requireUnlockedVisibleArtwork('fitting the artboard width'))return;const b=getArtworkBounds();if(!b){status('There is no visible artwork to size.','error');return;}const padding=Math.max(0,Math.min(1000,num($('bcCanvasPadding')?.value,12)));const nextW=Math.max(1,Math.ceil(b.w+padding*2));if(nextW>10000){status('Artwork plus horizontal padding exceeds the 10000-unit width limit.','error');return;}snap();const hasVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(hasVisible));const dx=padding-b.x;layers.filter(hasVisible).forEach(l=>shiftRootLayer(l,dx,0));W=nextW;render();fitStage();status(`Artboard width fitted to artwork · ${W} units with ${padding} units left and right padding. Height was unchanged.`,'ok');persistBadgeDraft();}
-function fitCanvasToArtwork(){clearInsetPreviewBeforeLayout();if(!requireUnlockedVisibleArtwork('fitting the canvas'))return;const b=getArtworkBounds();if(!b){status('There is no visible artwork to fit.','error');return;}const padding=Math.max(0,Math.min(1000,num($('bcCanvasPadding')?.value,12)));const nextW=Math.max(1,Math.ceil(b.w+padding*2)),nextH=Math.max(1,Math.ceil(b.h+padding*2));if(nextW>10000||nextH>5000){status('Artwork plus padding exceeds canvas limits (10000 × 5000).','error');return;}const hasVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(hasVisible));snap();const dx=padding-b.x,dy=padding-b.y;layers.filter(hasVisible).forEach(l=>shiftRootLayer(l,dx,dy));W=nextW;H=nextH;render();fitStage();status(`Canvas fitted to artwork · ${W} × ${H} SVG units with ${padding} units padding. Hidden root layers were left in place.`,'ok');persistBadgeDraft();}
-function fitArtworkToCanvas(){
+async function autoWidthToArtwork(){clearInsetPreviewBeforeLayout();if(!requireUnlockedVisibleArtwork('fitting the artboard width'))return;const hasVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(hasVisible));await Promise.all(layers.filter(hasVisible).map(ensureAccurateBounds));const b=getArtworkBounds();if(!b){status('There is no visible artwork to size.','error');return;}const padding=Math.max(0,Math.min(1000,num($('bcCanvasPadding')?.value,12)));const nextW=Math.max(1,Math.ceil(b.w+padding*2));if(nextW>10000){status('Artwork plus horizontal padding exceeds the 10000-unit width limit.','error');return;}snap();const dx=padding-b.x;layers.filter(hasVisible).forEach(l=>shiftRootLayer(l,dx,0));W=nextW;render();fitStage();status(`Artboard width fitted to artwork · ${W} units with ${padding} units left and right padding. Height was unchanged.`,'ok');persistBadgeDraft();}
+async function fitCanvasToArtwork(){clearInsetPreviewBeforeLayout();if(!requireUnlockedVisibleArtwork('fitting the canvas'))return;const hasVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(hasVisible));await Promise.all(layers.filter(hasVisible).map(ensureAccurateBounds));const b=getArtworkBounds();if(!b){status('There is no visible artwork to fit.','error');return;}const padding=Math.max(0,Math.min(1000,num($('bcCanvasPadding')?.value,12)));const nextW=Math.max(1,Math.ceil(b.w+padding*2)),nextH=Math.max(1,Math.ceil(b.h+padding*2));if(nextW>10000||nextH>5000){status('Artwork plus padding exceeds canvas limits (10000 × 5000).','error');return;}snap();const dx=padding-b.x,dy=padding-b.y;layers.filter(hasVisible).forEach(l=>shiftRootLayer(l,dx,dy));W=nextW;H=nextH;render();fitStage();status(`Canvas fitted to artwork · ${W} × ${H} SVG units with ${padding} units padding. Hidden root layers were left in place.`,'ok');persistBadgeDraft();}
+async function fitArtworkToCanvas(){
  clearInsetPreviewBeforeLayout();
+ const isVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(isVisible));
+ const roots=layers.filter(isVisible);if(!roots.length){status('There is no visible artwork to fit.','error');return;}
+ await Promise.all(roots.map(ensureAccurateBounds));
  const b=getArtworkBounds();if(!b||!(b.w>0||b.h>0)){status('There is no visible artwork to fit.','error');return;}
  if(!requireUnlockedVisibleArtwork('fitting artwork'))return;
  const padding=Math.max(0,Math.min(1000,num($('bcCanvasPadding')?.value,12))),roomW=W-padding*2,roomH=H-padding*2;
  if(roomW<=0||roomH<=0){status('Padding is larger than the current artboard. Reduce padding first.','error');return;}
- const isVisible=l=>l.visible!==false&&num(l.opacity,1)>0&&(l.type!=='group'||(l.children||[]).some(isVisible));
- const roots=layers.filter(isVisible);if(!roots.length){status('There is no visible artwork to fit.','error');return;}
  // Use the same uniform scale factor in both directions: values below 1 shrink,
  // values above 1 expand. The smaller available-area ratio preserves the full artwork.
  const factor=Math.min(roomW/Math.max(.0001,b.w),roomH/Math.max(.0001,b.h));
@@ -3393,7 +3396,7 @@ function selectedRoots(){
  return [...selected].map(id=>rootMap.get(id)).filter(Boolean);
 }
 function visualBounds(l){const b=bounds(l),sx=num(l.scaleX,100)/100,sy=num(l.scaleY,100)/100,a=num(l.rotate)*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),pts=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]].map(([x,y])=>{const xx=(x-l.x)*sx,yy=(y-l.y)*sy;return{x:l.x+xx*c-yy*sn,y:l.y+xx*sn+yy*c};});const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};}
-function selectionBox(){const chosen=selectedRoots();if(!chosen.length)return null;const bs=chosen.map(l=>((l.type==='svg'||l.svgImportFallback)&&getIconSizeMatchBounds(l))||getLayerWorldBounds(l)||visualBounds(l)).filter(Boolean);if(!bs.length)return null;const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),right=Math.max(...bs.map(b=>b.x+b.w)),bottom=Math.max(...bs.map(b=>b.y+b.h));return{x,y,w:right-x,h:bottom-y,chosen};}
+function selectionBox(){const chosen=selectedRoots();if(!chosen.length)return null;const bs=chosen.map(l=>getAccurateLayerBounds(l)).filter(Boolean);if(!bs.length)return null;const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y)),right=Math.max(...bs.map(b=>b.x+b.w)),bottom=Math.max(...bs.map(b=>b.y+b.h));return{x,y,w:right-x,h:bottom-y,chosen};}
 function drawBadgeCenterGuides(group,screenScale){
  if(!$('bcShowCenterGuides')?.checked)return;
  const x=W/2,y=H/2;
@@ -4667,15 +4670,27 @@ function fallbackLayerSignature(layer){
  if(!layer)return '';
  return JSON.stringify([layer.x,layer.y,layer.rotate,layer.scaleX,layer.scaleY,layer.w,layer.h,layer.viewX,layer.viewY,layer.viewW,layer.viewH,layer.preserveAspectRatio,layer.rootAttrs,layer.markup,layer.opacity,layer.visible]);
 }
+function fallbackContentSignature(layer){
+ if(!layer)return '';
+ return JSON.stringify([layer.w,layer.h,layer.viewX,layer.viewY,layer.viewW,layer.viewH,layer.preserveAspectRatio,layer.rootAttrs,layer.markup,layer.opacity,layer.visible]);
+}
+function getCachedIconBoundsWorld(layer){
+ if(!layer?.iconPixelBounds||layer.iconPixelBoundsKey!==fallbackContentSignature(layer))return null;
+  const outer=getLayerNode(layer.id),current=outer&&getIconMatchCanvasMatrix(outer),measured=layer.iconPixelBoundsMatrix;
+  const inv=current&&measured?invertAffineMatrix(measured):null;
+  if(!current||!inv){layer.iconPixelBoundsKey=null;return null;}
+  const delta=multiplyAffineMatrices(current,inv),b=layer.iconPixelBounds,result=transformedRectBounds({x:b.x,y:b.y,width:b.w,height:b.h},delta,0);
+  if(!result||![result.x,result.y,result.w,result.h].every(Number.isFinite)){layer.iconPixelBoundsKey=null;return null;}
+  return result;
+}
 async function measureLayerPixelBounds(layer){
  if(!layer||layer.type!=='svg')return false;
- const markup=String(layer.markup||'');
- if(!/\bclip-path\s*=/i.test(markup))return true;
- if(/<(?:mask|filter)\b|\b(?:mask|filter)\s*=/i.test(markup)||layer.shadow)return false;
- const key=fallbackLayerSignature(layer);
+ const key=fallbackContentSignature(layer);
  if(layer.iconPixelBoundsKey===key)return true;
- const stage=$('bcStage');if(!stage||!getLayerNode(layer.id))return false;
- const view={x:num(layer.x),y:num(layer.y),w:Math.max(1,num(layer.w)),h:Math.max(1,num(layer.h))};
+ const stage=$('bcStage'),outer=getLayerNode(layer.id);if(!stage||!outer)return false;
+ const measuredMatrix=getIconMatchCanvasMatrix(outer);if(!measuredMatrix)return false;
+  const localView=transformedRectBounds({x:0,y:0,width:Math.max(1,num(layer.w)),height:Math.max(1,num(layer.h))},measuredMatrix,0);if(!localView)return false;
+  const view={x:localView.x,y:localView.y,w:Math.max(1,localView.w),h:Math.max(1,localView.h)};
  const maxSide=Math.max(view.w,view.h),area=Math.max(1,view.w*view.h);
  const scale=Math.min(160,1400/maxSide,Math.sqrt(500000/area));if(!(scale>0))return false;
  const width=Math.max(32,Math.ceil(view.w*scale)),height=Math.max(32,Math.ceil(view.h*scale));if(width*height>520000)return false;
@@ -4694,8 +4709,20 @@ async function measureLayerPixelBounds(layer){
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)if(data[(y*width+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
   if(maxX<0)return false;
   layer.iconPixelBounds={x:view.x+minX/width*view.w,y:view.y+minY/height*view.h,w:(maxX-minX+1)/width*view.w,h:(maxY-minY+1)/height*view.h};
-  layer.iconPixelBoundsKey=key;return true;
+  layer.iconPixelBoundsMatrix={...measuredMatrix};layer.iconPixelBoundsKey=key;return true;
  }catch(_){return false;}finally{URL.revokeObjectURL(url);}
+}
+function getAccurateLayerBounds(layer){
+ if(!layer)return null;
+ if(layer.type==='svg'){
+  const cached=getCachedIconBoundsWorld(layer);if(cached)return cached;
+  const icon=getIconSizeMatchBounds(layer);if(icon)return icon;
+ }
+ return getLayerWorldBounds(layer)||visualBounds(layer);
+}
+async function ensureAccurateBounds(layer){
+ if(layer?.type==='svg')await measureLayerPixelBounds(layer);
+ return getAccurateLayerBounds(layer);
 }
 function getLayerStrokeExpansionWorld(layer,direction=null){
  if(layer?.svgImportFallback&&!direction){
@@ -4708,7 +4735,7 @@ function getLayerStrokeExpansionWorld(layer,direction=null){
 }
 function computeLayerStrokeExpansionWorld(layer,direction=null){
  const outer=getLayerNode(layer?.id);if(!outer)return 0;
- const drawable='path,rect,circle,ellipse,polygon,polyline,line,text,use',nodes=[...(outer.matches?.(drawable)?[outer]:[]),...outer.querySelectorAll(drawable)];let maxPad=0;
+  const drawable='path,rect,circle,ellipse,polygon,polyline,line,text,use',nodes=[...(outer.matches?.(drawable)?[outer]:[]),...outer.querySelectorAll(drawable)].filter(item=>!item.closest('defs,clipPath,mask,pattern,marker,symbol'));let maxPad=0;
  const dir=direction&&Number.isFinite(direction.x)&&Number.isFinite(direction.y)?(()=>{const len=Math.hypot(direction.x,direction.y);return len>1e-8?{x:direction.x/len,y:direction.y/len}:null;})():null;
  for(const item of nodes){
   let style;try{style=getComputedStyle(item);}catch(_){continue;}
@@ -4789,7 +4816,7 @@ function computeLayerWorldBounds(layer,referenceNode=null){
   const candidates=[node,...node.querySelectorAll('g,svg,path,rect,circle,ellipse,line,polyline,polygon,text,image,use')];
   for(const item of candidates){
    try{
-    const tag=item.localName,isContainer=tag==='g'||tag==='svg';if(!getElementEffectivePainted(item,node))continue;
+     const tag=item.localName,isContainer=tag==='g'||tag==='svg';if(item.closest('defs,clipPath,mask,pattern,marker,symbol')||!getElementEffectivePainted(item,node))continue;
     const canvasMatrix=getIconMatchCanvasMatrix(item),m=canvasMatrix&&(refInverse?multiplyAffineMatrices(refInverse,canvasMatrix):canvasMatrix);
     if(!m||![m.a,m.b,m.c,m.d,m.e,m.f].every(Number.isFinite))continue;
     let style;try{style=getComputedStyle(item);}catch(_){style=null;}
@@ -6677,7 +6704,7 @@ window.GlyphBadgeComposer={
  clearLayerThinning:id=>{const l=findLayer(id);if(l)clearStoredThinning(l);},
  isLayerUsable:id=>{const l=findLayer(id);return !!(l&&isLayerEffectivelyAvailable(l)&&!isEffectivelyLocked(l));},
  setStatus:(msg,kind)=>status(msg,kind||''),
- centerSelectedTypography,alignTextBaselines,startManualBaselinePick,updateBadgeTypographyPanel,centerArtwork,matchSelectedIconSizes,matchSelectedVisualThickness,matchSelectedVisualThicknessV2,matchSelectedVisualThicknessVector315,measureLayerVisualThickness:id=>{const l=findLayer(id);return l?measureLayerVisualThickness(l):Promise.reject(new Error('Layer not found.'));},measureLayerVisualThicknessV3:id=>{const l=findLayer(id);return l?measureLayerVisualThicknessV3(l):Promise.reject(new Error('Layer not found.'));},getIconSizeMatchBounds:id=>{const l=findLayer(id),b=l?getIconSizeMatchBounds(l):null;return b?{...b}:null;},setKeyObject:chooseKeyObject,getKeyObjectId:()=>keyObjectId,previewPathInset,applyPathOffset,resetPathInsetPreview,areTextLayersOneHorizontalRun,getPathInsetPreviewInfo:()=>({active:!!pathInsetPreviewState,rootId:pathInsetPreviewState?.rootId||null,rootIds:pathInsetPreviewState?.rootIds||[],amount:pathInsetPreviewState?.amount||0,direction:pathInsetPreviewState?.direction||pathThicknessDirection,join:pathInsetPreviewState?.join||pathInsetCornerJoin,pathCount:pathInsetPreviewState?.byId?.size||0,maxSafe:pathInsetPreviewState?.maxSafe??(pathThicknessDirection==='out'?pathExpansionSafeLimitState?.max:pathInsetSafeLimitState?.max)??null}),getPathInsetCornerJoin:()=>pathInsetCornerJoin,getPathOffsetCornerJoin:()=>pathInsetCornerJoin,getProject:()=>({width:W,height:H,layers:clone(layers)}),getProjectJson:currentProjectJson,getTemplateRecord:currentBadgeTemplateRecord,importTemplateRecord:applyBadgeTemplateRecord,getCanvasSettings:readBadgeCanvasSettings,getArtworkBounds:()=>{const b=getArtworkBounds();return b?{...b}:null;},getOpticalCenterDrop:async()=>{const state=await prepareVisibleOpticalFonts();if(state.loaded)render();const b=getArtworkBounds();return b?(await artworkOpticalDrop(b)).shift:0;},getLayerBounds:id=>{const l=findLayer(id);const b=l?getLayerWorldBounds(l):null;return b?{...b}:null;},getLayerCanvasOrigin:id=>{const l=findLayer(id);const p=l?getLayerCanvasOrigin(l):null;return p?{...p}:null;},moveLayerWorld:(id,dx,dy)=>{const l=findLayer(id);if(!l||l.locked||hasLockedAncestor(l))return false;snap();const ok=moveLayerWorld(l,Number(dx),Number(dy));if(ok){render();persistBadgeDraft();}return ok;},getTextInkBounds:id=>{const n=getLayerNode(id)?.querySelector('text');const b=n?getSvgTextInkBounds(n):null;return b?{...b}:null;},importSvgSources, getSvg:createSvgString,getExportSettings:readBcExportSettings,getSVGOConfig:svgoConfigForExport,createConfiguredSvg,loadPreset,fitArtworkToCanvas,applyBulkSelectionStyles,saveTemplate:saveBadgeTemplate,loadTemplate:loadBadgeTemplate,refreshTemplates:refreshBadgeTemplateList,ensureSVGjs:()=>$('bcLoadSvgJs').click(),ensureSVGO,ensureHarfBuzz:ensureHB,render};
+ centerSelectedTypography,alignTextBaselines,startManualBaselinePick,updateBadgeTypographyPanel,centerArtwork,matchSelectedIconSizes,matchSelectedVisualThickness,matchSelectedVisualThicknessV2,matchSelectedVisualThicknessVector315,measureLayerVisualThickness:id=>{const l=findLayer(id);return l?measureLayerVisualThickness(l):Promise.reject(new Error('Layer not found.'));},measureLayerVisualThicknessV3:id=>{const l=findLayer(id);return l?measureLayerVisualThicknessV3(l):Promise.reject(new Error('Layer not found.'));},getIconSizeMatchBounds:id=>{const l=findLayer(id),b=l?getIconSizeMatchBounds(l):null;return b?{...b}:null;},setKeyObject:chooseKeyObject,getKeyObjectId:()=>keyObjectId,previewPathInset,applyPathOffset,resetPathInsetPreview,areTextLayersOneHorizontalRun,getPathInsetPreviewInfo:()=>({active:!!pathInsetPreviewState,rootId:pathInsetPreviewState?.rootId||null,rootIds:pathInsetPreviewState?.rootIds||[],amount:pathInsetPreviewState?.amount||0,direction:pathInsetPreviewState?.direction||pathThicknessDirection,join:pathInsetPreviewState?.join||pathInsetCornerJoin,pathCount:pathInsetPreviewState?.byId?.size||0,maxSafe:pathInsetPreviewState?.maxSafe??(pathThicknessDirection==='out'?pathExpansionSafeLimitState?.max:pathInsetSafeLimitState?.max)??null}),getPathInsetCornerJoin:()=>pathInsetCornerJoin,getPathOffsetCornerJoin:()=>pathInsetCornerJoin,getProject:()=>({width:W,height:H,layers:clone(layers)}),getProjectJson:currentProjectJson,getTemplateRecord:currentBadgeTemplateRecord,importTemplateRecord:applyBadgeTemplateRecord,getCanvasSettings:readBadgeCanvasSettings,getArtworkBounds:()=>{const b=getArtworkBounds();return b?{...b}:null;},getOpticalCenterDrop:async()=>{const state=await prepareVisibleOpticalFonts();if(state.loaded)render();const b=getArtworkBounds();return b?(await artworkOpticalDrop(b)).shift:0;},getLayerBounds:id=>{const l=findLayer(id);const b=l?getAccurateLayerBounds(l):null;return b?{...b}:null;},getLayerCanvasOrigin:id=>{const l=findLayer(id);const p=l?getLayerCanvasOrigin(l):null;return p?{...p}:null;},moveLayerWorld:(id,dx,dy)=>{const l=findLayer(id);if(!l||l.locked||hasLockedAncestor(l))return false;snap();const ok=moveLayerWorld(l,Number(dx),Number(dy));if(ok){render();persistBadgeDraft();}return ok;},getTextInkBounds:id=>{const n=getLayerNode(id)?.querySelector('text');const b=n?getSvgTextInkBounds(n):null;return b?{...b}:null;},importSvgSources, getSvg:createSvgString,getExportSettings:readBcExportSettings,getSVGOConfig:svgoConfigForExport,createConfiguredSvg,loadPreset,fitArtworkToCanvas,applyBulkSelectionStyles,saveTemplate:saveBadgeTemplate,loadTemplate:loadBadgeTemplate,refreshTemplates:refreshBadgeTemplateList,ensureSVGjs:()=>$('bcLoadSvgJs').click(),ensureSVGO,ensureHarfBuzz:ensureHB,render};
 })();
 
 
