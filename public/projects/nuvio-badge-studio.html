@@ -876,7 +876,8 @@ body.modal-open{overflow:hidden!important;touch-action:none}
   .badges-toolbar #gf,.badges-toolbar .search-box{flex:1 1 120px;min-width:0;max-width:none}
   .card{margin-bottom:6px;border-radius:9px}
   .card>summary{flex-wrap:nowrap;gap:4px;padding:7px 9px;min-height:42px}
-  .pvw{min-width:58px;max-width:86px;height:28px;padding:3px 4px}
+  .pvw{min-width:58px;max-width:none;height:28px;padding:3px 4px;justify-content:flex-start}
+  .pvw .chip{margin:0}
   .nm{font-size:12px}
   .gn{display:none}
   .card-actions{margin-left:auto;gap:1px}
@@ -923,7 +924,9 @@ body.modal-open{overflow:hidden!important;touch-action:none}
 @media(max-width:380px){
   .preset-grid{grid-template-columns:1fr}
   .fields-4,.bulk-grid-2{grid-template-columns:1fr}
+  .card-drag{display:none}
   .card-actions button.ib{width:20px;height:20px}
+  .card-actions button.ib[data-a="dup"]{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
