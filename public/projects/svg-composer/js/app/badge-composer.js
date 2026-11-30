@@ -4,8 +4,23 @@
 'use strict';
 const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
 const textMode=$('modeTextBtn'),badgeMode=$('modeBadgeBtn'),originalLayout=document.querySelector('.layout'),composer=$('badgeComposerMode');
-textMode.addEventListener('click',()=>{originalLayout.style.display='';composer.classList.remove('active');textMode.classList.add('active');textMode.setAttribute('aria-pressed','true');badgeMode.classList.remove('active');badgeMode.setAttribute('aria-pressed','false');const skip=$('skipToWork');if(skip)skip.href='#workspacePanel';});
-badgeMode.addEventListener('click',()=>{originalLayout.style.display='none';composer.classList.add('active');composer.setAttribute('tabindex','-1');badgeMode.classList.add('active');badgeMode.setAttribute('aria-pressed','true');textMode.classList.remove('active');textMode.setAttribute('aria-pressed','false');const skip=$('skipToWork');if(skip)skip.href='#badgeComposerMode';render();requestAnimationFrame(fitStage);});
+const MODE_KEY='glyphStudioActiveModeV1';
+function setStudioMode(mode,persist=true){
+  const badge=mode==='badge';
+  document.documentElement.dataset.mode=badge?'badge':'text';
+  originalLayout.style.display=badge?'none':'';
+  composer.classList.toggle('active',badge);
+  composer.setAttribute('tabindex','-1');
+  badgeMode.classList.toggle('active',badge);
+  badgeMode.setAttribute('aria-pressed',String(badge));
+  textMode.classList.toggle('active',!badge);
+  textMode.setAttribute('aria-pressed',String(!badge));
+  const skip=$('skipToWork');if(skip)skip.href=badge?'#badgeComposerMode':'#workspacePanel';
+  if(persist)try{localStorage.setItem(MODE_KEY,badge?'badge':'text');}catch(_){}
+}
+textMode.addEventListener('click',()=>setStudioMode('text'));
+badgeMode.addEventListener('click',()=>{setStudioMode('badge');render();requestAnimationFrame(fitStage);});
+try{setStudioMode(localStorage.getItem(MODE_KEY)==='badge'?'badge':'text',false);}catch(_){}
 let W=320,H=90,layers=[],selectedId=null,selectedIds=new Set(),keyObjectId=null,history=[],future=[],drag=null,pathEditId=null,gridOn=false,snapOn=false,checkerOn=true,zoom=100,autoFit=true,imageReplaceTargetId=null,svgjs=null,svgjsPromise=null,svgo=null,svgoPromise=null,opentypePromise=null,hbModule=null,hbPromise=null;
 const fonts=new Map(),hbFonts=new Map(),opticalFontFaces=new Map();
 function getProjectFontShelf(){const out=[],seen=new Set();const walk=arr=>{for(const layer of arr||[]){if(layer.type==='text'&&layer.fontData){const key=layer.fontData;if(!seen.has(key)){seen.add(key);out.push({id:layer.id,name:layer.fontName||layer.fontFamily||'Embedded font'});}}if(layer.type==='group')walk(layer.children||[]);}};walk(layers);return out;}

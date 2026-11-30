@@ -193,6 +193,12 @@ details.settings[open]>summary:after{content:"−"}
 .mode-switch button{border:0;background:transparent;color:#9eacbf;padding:9px 14px;border-radius:8px;font-size:11px;font-weight:700}
 .mode-switch button.active{background:#293a50;color:#edf4ff;box-shadow:inset 0 0 0 1px #435c7d}
 .bc-mode{display:none;min-width:0}.bc-mode.active{display:block}
+html[data-mode="badge"] #modeBadgeBtn,html[data-mode="text"] #modeTextBtn{background:#293a50;color:#edf4ff;box-shadow:inset 0 0 0 1px #435c7d}
+html[data-mode="badge"] #modeTextBtn,html[data-mode="text"] #modeBadgeBtn{background:transparent;color:#9eacbf;box-shadow:none}
+html[data-mode="badge"] .layout{display:none}
+html[data-mode="text"] .layout{display:grid}
+html[data-mode="badge"] #badgeComposerMode{display:block}
+html[data-mode="text"] #badgeComposerMode{display:none}
 .bc-app{--bc-panel:#151d28;--bc-panel2:#101720;--bc-line:#2b394a;--bc-ink:#edf3fb;--bc-muted:#91a0b4;color:var(--bc-ink)}
 .bc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;flex-wrap:wrap}
 .bc-title h2{font-size:17px;letter-spacing:-.035em;margin:0}.bc-title p{font-size:10px;color:var(--bc-muted);margin:3px 0 0}
