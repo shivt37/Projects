@@ -6562,7 +6562,7 @@ function sanitizeProjectLayers(input){
   }
   if(type==='svg'){
    const markup=String(raw.markup||'');if(markup.length>4000000)throw Error('An imported SVG layer exceeds the 4 MB markup limit.');if(markupBytes+markup.length>12000000)throw Error('Combined imported SVG markup exceeds the 12 MB project limit.');
-   const parsed=new DOMParser().parseFromString(`<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink">${markup}</svg>`,'image/svg+xml');
+   const parsed=new DOMParser().parseFromString(`<svg xmlns="${NS}" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${num(raw.viewX,0)} ${num(raw.viewY,0)} ${num(raw.w,num(raw.viewW,100))} ${num(raw.h,num(raw.viewH,100))}" width="${num(raw.w,num(raw.viewW,100))}" height="${num(raw.h,num(raw.viewH,100))}">${markup}</svg>`,'image/svg+xml');
    if(parsed.querySelector('parsererror')||parsed.documentElement.localName!=='svg')throw Error('An imported SVG layer contains invalid markup.');
    const wrapper=parsed.documentElement;
    const rootAllow=['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-miterlimit','stroke-dasharray','stroke-dashoffset','vector-effect','paint-order','fill-rule','clip-rule','color','font-family','font-size','font-weight','text-anchor','opacity','fill-opacity','stroke-opacity','shape-rendering','text-rendering','style','preserveAspectRatio'];
