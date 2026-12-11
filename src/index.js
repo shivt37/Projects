@@ -31,6 +31,9 @@ function withSecurityHeaders(response, request) {
   if (!pathname.startsWith("/p/")) {
     headers.set("Content-Security-Policy", GATEWAY_CSP);
     headers.set("Permissions-Policy", "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()");
+    if ((pathname === "/app.js" || pathname === "/styles.css") && response.status === 200) {
+      headers.set("Cache-Control", "public, max-age=60, must-revalidate");
+    }
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }

@@ -123,7 +123,9 @@ function setLoadState(mode, message = "") {
 async function load() {
   setLoadState("loading", "Loading projects…");
   try {
-    const response = await fetch("/api/state", { headers: { Accept: "application/json" } });
+    const response = await (window.__statePromise || fetch("/api/state", { headers: { Accept: "application/json" } }));
+    window.__statePromise = null;
+    if (!response) throw new Error("State request failed (network)");
     if (!response.ok) {
       let code = "";
       try { code = (await response.json()).code || ""; } catch {}
