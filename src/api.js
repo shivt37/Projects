@@ -1,4 +1,4 @@
-import { getConfig, saveConfig } from "./store.js";
+import { getConfig, hasTraversal, saveConfig } from "./store.js";
 
 const ICONIFY = "https://api.iconify.design";
 const FALLBACK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10M12 7v10"/></svg>';
@@ -75,11 +75,24 @@ export async function handleApi(request, env, url) {
   }
 
   if (pathname === "/api/config" && request.method === "POST") {
+    if (!(request.headers.get("content-type") || "").includes("application/json")) {
+      return json({ error: "Expected application/json" }, 415);
+    }
+    if (Number(request.headers.get("content-length") || 0) > 20 * 1024 * 1024) {
+      return json({ error: "Request too large" }, 413);
+    }
     let body;
     try {
       body = await request.json();
     } catch {
       return json({ error: "Invalid JSON body" }, 400);
+    }
+    if (body && Array.isArray(body.projects)) {
+      for (const p of body.projects) {
+        if (p && typeof p === "object" && p.entry && hasTraversal(String(p.entry).replace(/^\/+/, ""))) {
+          return json({ error: "Entry path contains traversal sequences" }, 400);
+        }
+      }
     }
     const config = await saveConfig(env, body);
     return json({ ok: true, config });

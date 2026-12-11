@@ -66,6 +66,7 @@ button { font-family: inherit; flex-shrink: 0; }
 .brand h1 { font-weight: 600; font-size: 15px; letter-spacing: .01em; margin: 0; min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 p.sub { color: var(--dim); margin: 0; font-size: 12px; line-height: 1.2; }
 .header-actions { display: flex; align-items: center; gap: var(--s2); margin-inline-start: auto; }
+.logout-form { display: inline-flex; }
 
 button {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;

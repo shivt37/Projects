@@ -76,6 +76,7 @@ function readCookie(request) {
 }
 
 export async function checkSession(request, env) {
+  if (!env.SESSION_SECRET && !env.ADMIN_PIN && !isLocal(request)) return false;
   const token = readCookie(request);
   if (!token) return false;
   const [payloadB64, signature] = token.split(".");
@@ -127,6 +128,19 @@ export function noStore(headers = {}) {
   return { ...headers, "Cache-Control": "private, no-store" };
 }
 
+export const GATEWAY_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
+function safeNextPath(next) {
+  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/";
+  if (/[\u0000-\u0020]/.test(next)) return "/";
+  if (next.startsWith("/login") || next.startsWith("/logout")) return "/";
+  return next;
+}
+
+function escapeAttr(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function clientIp(request) {
   return request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "local";
 }
@@ -171,8 +185,9 @@ button{font:inherit;cursor:pointer;min-block-size:44px;padding:9px 16px;border:1
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 `;
 
-export function loginPageHtml(env, error = "") {
+export function loginPageHtml(env, error = "", next = "") {
   const off = !isAuthEnabled(env || {});
+  const safeNext = safeNextPath(next);
   const message = error === "pin"
     ? "That PIN did not match. Try again."
     : error === "rate"
@@ -205,6 +220,7 @@ export function loginPageHtml(env, error = "") {
   ${off ? '<p class="alert">Login is currently disabled. Anyone can open the gateway.</p>' : ""}
   ${message ? `<p class="alert error" role="alert">${message}</p>` : ""}
   <form method="post" action="/login" aria-labelledby="login-title">
+    ${safeNext !== "/" ? `<input type="hidden" name="next" value="${escapeAttr(safeNext)}">` : ""}
     <div class="field">
       <label for="pin">PIN <span aria-hidden="true">*</span></label>
       <span id="pin-hint" class="hint">4–12 digits. Paste is allowed.</span>
@@ -287,36 +303,55 @@ function jsonError(status, message) {
 export async function handleLogin(request, env) {
   if (!isAuthEnabled(env)) return redirect("/");
   const type = request.headers.get("content-type") || "";
+  const isJson = type.includes("application/json");
+  if (!env.SESSION_SECRET && !env.ADMIN_PIN && !isLocal(request)) {
+    return isJson
+      ? jsonError(500, "Server misconfigured: SESSION_SECRET or ADMIN_PIN is required")
+      : new Response("Server misconfigured: set SESSION_SECRET or ADMIN_PIN (see README).", { status: 500, headers: noStore({ "content-type": "text/plain; charset=utf-8" }) });
+  }
+  if (Number(request.headers.get("content-length") || 0) > 65_536) {
+    return isJson
+      ? jsonError(413, "Request too large")
+      : new Response("Request too large", { status: 413, headers: noStore({ "content-type": "text/plain; charset=utf-8" }) });
+  }
+
+  if (!(await checkRateLimit(env, request))) {
+    return isJson ? jsonError(429, "Too many attempts") : redirect("/login?error=rate");
+  }
+
   let pin;
   let remember = false;
+  let nextRaw = "";
   try {
-    if (type.includes("application/json")) {
+    if (isJson) {
       const body = await request.json();
       pin = body.pin;
       remember = Boolean(body.remember);
+      nextRaw = body.next || "";
     } else {
       const form = await request.formData();
       pin = form.get("pin");
       remember = form.get("remember") === "on";
+      nextRaw = form.get("next") || "";
     }
   } catch {
-    return type.includes("application/json") ? jsonError(400, "Invalid request") : redirect("/login?error=pin");
+    return isJson ? jsonError(400, "Invalid request") : redirect("/login?error=pin");
   }
 
-  if (!(await checkRateLimit(env, request))) {
-    return type.includes("application/json") ? jsonError(429, "Too many attempts") : redirect("/login?error=rate");
-  }
+  const next = safeNextPath(nextRaw);
+  const nextQuery = next !== "/" ? `&next=${encodeURIComponent(next)}` : "";
+
   if (!(await pinMatches(env, pin))) {
-    return type.includes("application/json") ? jsonError(401, "Incorrect PIN") : redirect("/login?error=pin");
+    return isJson ? jsonError(401, "Incorrect PIN") : redirect(`/login?error=pin${nextQuery}`);
   }
 
   const session = await createSession(env, remember);
-  if (type.includes("application/json")) {
-    return new Response(JSON.stringify({ ok: true }), {
+  if (isJson) {
+    return new Response(JSON.stringify({ ok: true, next }), {
       headers: noStore({ "content-type": "application/json; charset=utf-8", ...sessionHeaders(request, session, remember) }),
     });
   }
-  return redirect("/", sessionHeaders(request, session, remember));
+  return redirect(next, sessionHeaders(request, session, remember));
 }
 
 export function handleLogout(request) {

@@ -47,6 +47,23 @@ function normalizeIcon(icon) {
   return out;
 }
 
+export function hasTraversal(p) {
+  let decoded = String(p || "");
+  try { decoded = decodeURIComponent(decoded); } catch { /* keep raw value */ }
+  return /(^|\/)\.\.(\/|$)/.test(decoded) || decoded.includes("\\");
+}
+
+function safeHttpUrl(value) {
+  const s = String(value || "").slice(0, 2000);
+  if (!s) return null;
+  try {
+    const u = new URL(s);
+    return u.protocol === "http:" || u.protocol === "https:" ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 export function normalizeConfig(input) {
   const source = input && typeof input === "object" ? input : {};
   const groups = Array.isArray(source.groups) ? source.groups.slice(0, 100) : [];
@@ -63,6 +80,8 @@ export function normalizeConfig(input) {
     let slug = String(project.slug || "").toLowerCase().trim();
     if (!SLUG_RE.test(slug) || seenSlugs.has(slug)) slug = `project-${index + 1}`;
     seenSlugs.add(slug);
+    const entryRaw = kind === "repo" && project.entry ? String(project.entry).replace(/^\/+/, "").slice(0, 200) : null;
+    const entry = entryRaw && !hasTraversal(entryRaw) ? entryRaw : null;
     return {
       id: String(project.id || `p${index + 1}`).slice(0, 64),
       groupId: groupIds.has(project.groupId) ? project.groupId : (cleanGroups[0]?.id || "g1"),
@@ -73,9 +92,9 @@ export function normalizeConfig(input) {
       assetPath: kind === "repo"
         ? String(project.assetPath || `projects/${slug}/`).replace(/^\/+/, "").replace(/\.\./g, "").slice(0, 500)
         : null,
-      entry: kind === "repo" && project.entry ? String(project.entry).replace(/^\/+/, "").slice(0, 200) : null,
+      entry,
       public: Boolean(project.public),
-      url: kind === "external" ? String(project.url || "").slice(0, 2000) : (project.url ? String(project.url).slice(0, 2000) : null),
+      url: safeHttpUrl(project.url),
       linkLabel: project.linkLabel ? String(project.linkLabel).slice(0, 80) : null,
     };
   });

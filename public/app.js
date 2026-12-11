@@ -71,6 +71,18 @@ function iconSrc(icon) {
   return icon.svgUrl || FALLBACK_ICON_DATA;
 }
 
+function safeHref(u) {
+  if (!u) return "#";
+  const s = String(u);
+  if (s.startsWith("/p/")) return s;
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? s : "#";
+  } catch {
+    return "#";
+  }
+}
+
 async function load() {
   const response = await fetch("/api/state", { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`State request failed (${response.status})`);
@@ -151,7 +163,7 @@ function cardFor(project) {
   const heading = el("h3");
   const link = el("a", "card-link", project.name);
   link.append(el("span", "visually-hidden", " (opens in new tab)"));
-  link.href = href || "#";
+  link.href = safeHref(href);
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   heading.append(link);
@@ -163,7 +175,7 @@ function cardFor(project) {
   if (project.kind === "repo" && project.url) {
     const extra = el("a", "ghost", project.linkLabel || "Open link");
     extra.append(el("span", "visually-hidden", " (opens in new tab)"));
-    extra.href = project.url;
+    extra.href = safeHref(project.url);
     extra.target = "_blank";
     extra.rel = "noopener noreferrer";
     footer.append(extra);
