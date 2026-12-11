@@ -109,16 +109,12 @@ button.btn-icon, #menuBtn {
 }
 .accent-popup[hidden] { display: none; }
 .accent-popup-title { font-size: 11px; font-weight: 500; color: var(--muted); margin: 0 0 10px; letter-spacing: .02em; }
-.swatches { display: flex; flex-direction: column; gap: 2px; }
-.swatch {
-  display: flex; align-items: center; gap: 10px; inline-size: 100%; block-size: auto; min-block-size: 36px;
-  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text);
-  cursor: pointer; padding: 6px 8px; font-size: 13px; font-weight: 500; text-align: start;
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.more-menu .swatch {
+  inline-size: 26px; block-size: 26px; padding: 0; border: 2px solid transparent;
+  border-radius: 50%; cursor: pointer; transition: transform .12s;
 }
-.swatch-dot { inline-size: 22px; block-size: 22px; border-radius: 50%; flex-shrink: 0; border: 2px solid transparent; }
-.swatch-name { white-space: nowrap; }
-.swatch.selected { background: var(--accent-dim); }
-.swatch.selected .swatch-dot { border-color: #0f1119; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0f1119; }
+.swatch.selected { border-color: #0f1119; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0f1119; transform: scale(1.1); }
 
 /* Layout */
 .shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s5); max-inline-size: 1400px; margin: 0 auto; padding: var(--s5) var(--s6) 80px; }
@@ -156,6 +152,8 @@ button.btn-icon, #menuBtn {
 }
 .card:hover, .card:has(a.card-link:focus-visible) { border-color: var(--border-card-hover); }
 .card-top { display: flex; align-items: center; gap: var(--s2); }
+.card-head { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }
+.card-head h3 { flex: 1 1 auto; overflow-wrap: anywhere; }
 .card img.icon { display: block; inline-size: 16px; block-size: 16px; object-fit: contain; flex-shrink: 0; }
 .card h3 { margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.35; min-inline-size: 0; }
 .card h3 a { color: var(--text); text-decoration: none; }
@@ -237,7 +235,7 @@ fieldset legend { padding-inline: 6px; }
   button.ghost:hover { color: var(--text); border-color: var(--accent); }
   button.danger:hover { background: rgba(255,95,102,.18); border-color: var(--danger); }
   button.btn-icon:hover, #menuBtn:hover { color: var(--text); border-color: var(--accent); }
-  .swatch:hover { background: var(--surface2); }
+  .swatch:hover { transform: scale(1.15); }
   .group-del:hover { color: var(--danger); border-color: var(--danger-border); }
   .card footer a.ghost:hover { color: var(--text); }
   input:hover, select:hover, textarea:hover { border-color: var(--input-border); }
@@ -271,7 +269,7 @@ fieldset legend { padding-inline: 6px; }
   select { padding: 5px 24px 5px 6px; }
   .accent-popup { inset-inline-end: -14px; inline-size: 190px; padding: 12px; }
   .swatches { gap: 4px; }
-  .swatch-dot { inline-size: 24px; block-size: 24px; }
+  .more-menu .swatch { inline-size: 24px; block-size: 24px; }
   .toast { inset-block-end: 14px; inset-inline-end: 12px; }
 }
 

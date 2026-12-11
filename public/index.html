@@ -106,7 +106,7 @@
       <input type="text" id="p-name" name="name" maxlength="120" required aria-invalid="false" aria-describedby="p-name-hint" data-error="p-name-error" autofocus>
       <div id="p-name-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Enter a name.</div>
     </div>
-    <div class="field">
+    <div class="field" id="p-slug-field">
       <div class="field-label-row"><label class="field-label" for="p-slug">URL slug <span aria-hidden="true">*</span></label><button type="button" class="info-btn" data-tip="Web address ending, e.g. /p/my-tool. Lowercase letters, numbers, - or _. Must be unique." aria-label="About: URL slug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <span id="p-slug-hint" class="hint">Lowercase letters, digits, hyphen or underscore. Opens at /p/&lt;slug&gt;.</span>
       <input type="text" id="p-slug" name="slug" maxlength="64" pattern="[a-z0-9][a-z0-9-_]{0,63}" required aria-invalid="false" aria-describedby="p-slug-hint" data-error="p-slug-error" spellcheck="false" autocapitalize="off" autocorrect="off">

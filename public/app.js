@@ -218,7 +218,8 @@ function cardFor(project) {
   icon.width = 16;
   icon.height = 16;
   icon.addEventListener("error", () => { icon.src = FALLBACK_ICON_DATA; });
-  card.append(icon);
+  const head = el("div", "card-head");
+  head.append(icon);
 
   const heading = el("h3");
   const link = el("a", "card-link", project.name);
@@ -229,7 +230,8 @@ function cardFor(project) {
   link.rel = "noopener noreferrer";
   heading.append(link);
   if (project.kind === "repo" && project.public) heading.append(el("span", "badge-public", "public"));
-  card.append(heading);
+  head.append(heading);
+  card.append(head);
   card.append(el("p", "meta", project.kind === "repo" ? project.assetPath : project.url));
 
   const footer = el("footer");
@@ -388,6 +390,10 @@ function showKindFields(kind) {
     const input = field.querySelector("input, select, textarea");
     if (input && (input.id === "p-path" || input.id === "p-url")) input.required = visible;
   }
+  const slugField = $("#p-slug-field");
+  if (slugField) slugField.hidden = kind !== "repo";
+  const slugInput = $("#p-slug");
+  if (slugInput) slugInput.required = kind === "repo";
   syncEntryVisibility(kind);
 }
 
@@ -572,8 +578,9 @@ $("#group-form").addEventListener("submit", (event) => {
 $("#project-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.target;
-  const fields = [$("#p-name"), $("#p-slug")];
   const kind = form.querySelector('input[name="kind"]:checked').value;
+  const fields = [$("#p-name")];
+  if (kind === "repo") fields.push($("#p-slug"));
   fields.push(kind === "repo" ? $("#p-path") : $("#p-url"));
   let valid = true;
   for (const field of fields) {
@@ -583,7 +590,7 @@ $("#project-form").addEventListener("submit", async (event) => {
 
   const slugValue = $("#p-slug").value.trim().toLowerCase();
   const duplicate = state.projects.some((p) => p.slug === slugValue && p.id !== editingId);
-  if (duplicate) {
+  if (kind === "repo" && duplicate) {
     const slugField = $("#p-slug");
     setFieldError(slugField, false);
     const dupError = $("#p-slug-dup-error");
@@ -822,10 +829,7 @@ function initAccent() {
   for (const color of ACCENT_COLORS) {
     const swatch = el("button", "swatch");
     swatch.type = "button";
-    const dot = el("span", "swatch-dot");
-    dot.style.background = color.hex;
-    dot.setAttribute("aria-hidden", "true");
-    swatch.append(dot, el("span", "swatch-name", color.name));
+    swatch.style.background = color.hex;
     swatch.dataset.hex = color.hex;
     swatch.title = color.name;
     swatch.setAttribute("role", "radio");
