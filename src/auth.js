@@ -173,7 +173,7 @@ main{inline-size:min(100%,320px);background:linear-gradient(180deg,var(--surface
 .brand{display:flex;align-items:center;gap:var(--s3);margin-block-end:18px}.mark{inline-size:26px;block-size:26px;display:block;flex-shrink:0}h1{font-size:15px;font-weight:600;letter-spacing:.01em;margin:0 0 3px;line-height:1.2}p.sub{margin:0 0 18px;color:var(--dim);font-size:12px}
 .field{display:flex;flex-direction:column;gap:5px;margin-block-end:12px}label{font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.02em}.hint{font-size:11px;color:var(--muted)}
 .pin-row{display:flex;gap:var(--s2);align-items:stretch}
-input[type=password],#pin{font:inherit;font-size:16px;min-block-size:44px;padding:8px 10px;border-radius:var(--r);border:1px solid var(--input-border);background:#0a0a11;color:var(--text);letter-spacing:.18em;font-variant-numeric:tabular-nums;text-align:center;flex:1 1 auto;min-inline-size:0}
+input[type=password],#pin{font:inherit;font-size:14px;min-block-size:44px;padding:8px 10px;border-radius:var(--r);border:1px solid var(--input-border);background:#0a0a11;color:var(--text);letter-spacing:.18em;font-variant-numeric:tabular-nums;text-align:center;flex:1 1 auto;min-inline-size:0}
 input[type=password]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input:user-invalid{border-color:var(--danger);background:rgba(255,95,102,.06)}
 .error-msg{color:var(--danger);font-size:12px}.error-msg[hidden]{display:none}.pin-row:has(input:is(:user-invalid,[aria-invalid="true"]))~.error-msg{display:block}
 .check{display:flex;gap:7px;align-items:center;color:var(--dim);font-size:12px;margin-block-end:14px}.check input{accent-color:var(--accent);inline-size:14px;block-size:14px}
@@ -183,6 +183,7 @@ button{font:inherit;cursor:pointer;min-block-size:44px;padding:9px 16px;border:1
 .alert.error{border-color:rgba(255,95,102,.4);background:rgba(255,95,102,.10);color:#ffd9db}
 .visually-hidden{position:absolute!important;clip-path:inset(50%);overflow:hidden;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (pointer:coarse){input[type=password],#pin{font-size:16px}}
 `;
 
 export function loginPageHtml(env, error = "", next = "") {
