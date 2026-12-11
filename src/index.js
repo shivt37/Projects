@@ -105,9 +105,10 @@ export default {
   async fetch(request, env) {
     try {
       return withSecurityHeaders(await route(request, env), request);
-    } catch {
+    } catch (err) {
+      const message = err && err.code ? err.message : "Internal error";
       return withSecurityHeaders(
-        new Response("Internal error", { status: 500, headers: noStore({ "content-type": "text/plain; charset=utf-8" }) }),
+        new Response(message, { status: 500, headers: noStore({ "content-type": "text/plain; charset=utf-8" }) }),
         request,
       );
     }

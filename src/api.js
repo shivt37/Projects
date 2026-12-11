@@ -67,11 +67,24 @@ async function pickRandomIcon() {
   }
 }
 
+function errorPayload(e) {
+  if (e && e.code === "CONFIG_CORRUPT") return { error: "Stored config is corrupt — restore from backup; dashboard data was NOT overwritten.", code: "CONFIG_CORRUPT" };
+  if (e && e.code === "STORAGE_MISSING") return { error: "Storage is not configured (GATEWAY binding missing). See wrangler.toml.", code: "STORAGE_MISSING" };
+  if (e && e.code === "CONFIG_CONFLICT") return { error: e.message || "Config conflict", code: "CONFIG_CONFLICT" };
+  if (e && e.code === "CONFIG_TOO_LARGE") return { error: e.message || "Config too large", code: "CONFIG_TOO_LARGE" };
+  if (e && e.code === "CONFIG_INVALID") return { error: e.message || "Invalid config", code: "CONFIG_INVALID" };
+  return { error: "Internal error", code: "INTERNAL" };
+}
+
 export async function handleApi(request, env, url) {
   const { pathname } = url;
 
   if (pathname === "/api/state" && request.method === "GET") {
-    return json(await getConfig(env));
+    try {
+      return json(await getConfig(env));
+    } catch (e) {
+      return json(errorPayload(e), e?.status || 500);
+    }
   }
 
   if (pathname === "/api/config" && request.method === "POST") {
@@ -94,7 +107,12 @@ export async function handleApi(request, env, url) {
         }
       }
     }
-    const config = await saveConfig(env, body);
+    let config;
+    try {
+      config = await saveConfig(env, body);
+    } catch (e) {
+      return json(errorPayload(e), e?.status || 500);
+    }
     return json({ ok: true, config });
   }
 

@@ -11,7 +11,7 @@ const ACCENT_COLORS = [
   { name: 'Pure White', hex: '#e2e8f0' }, { name: 'Slate', hex: '#94a3b8' },
 ];
 
-const state = { groups: [], projects: [] };
+const state = { v: undefined, groups: [], projects: [] };
 let activeGroup = "all";
 let editingId = null;
 let originalIcon = null;
@@ -87,6 +87,7 @@ async function load() {
   const response = await fetch("/api/state", { headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`State request failed (${response.status})`);
   const config = await response.json();
+  state.v = config.v;
   state.groups = config.groups || [];
   state.projects = config.projects || [];
   render();
@@ -398,7 +399,7 @@ $("#group-form").addEventListener("submit", (event) => {
   const input = $("#group-name");
   if (!input.checkValidity()) { setFieldError(input, true); input.focus(); return; }
   const name = input.value.trim();
-  const group = { id: `g-${crypto.randomUUID().slice(0, 8)}`, name, order: state.groups.length + 1 };
+  const group = { id: `g-${crypto.randomUUID()}`, name, order: state.groups.length + 1 };
   state.groups.push(group);
   activeGroup = group.id;
   markDirty();
@@ -476,7 +477,7 @@ $("#project-form").addEventListener("submit", async (event) => {
   const url = kind === "external" ? $("#p-url").value.trim() : ($("#p-extra-url").value.trim() || null);
   const linkLabel = kind === "repo" ? ($("#p-link-label").value.trim() || null) : null;
   const project = {
-    id: existing?.id || `p-${crypto.randomUUID().slice(0, 8)}`,
+    id: existing?.id || `p-${crypto.randomUUID()}`,
     groupId: $("#p-group").value || state.groups[0]?.id || null,
     name: $("#p-name").value.trim(),
     slug: slugValue,
@@ -517,8 +518,13 @@ $("#save").addEventListener("click", async () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(state),
     });
+    if (response.status === 409) {
+      announce("Another tab saved first — reload the page to get the latest version.");
+      return;
+    }
     if (!response.ok) throw new Error(`Save failed (${response.status})`);
     const result = await response.json();
+    state.v = result.config.v;
     state.groups = result.config.groups;
     state.projects = result.config.projects;
     dirty = false;
