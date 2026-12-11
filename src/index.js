@@ -15,6 +15,10 @@ function loginResponse(env, error = "") {
   return new Response(loginPageHtml(env, error), { status: 401, headers: HTML_HEADERS });
 }
 
+function methodNotAllowed(allow) {
+  return new Response("Method not allowed", { status: 405, headers: { Allow: allow, ...noStore() } });
+}
+
 async function noStoreAsset(response) {
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "private, no-store");
@@ -33,10 +37,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204 });
-    }
-
     if (url.pathname === "/login") {
       if (request.method === "GET") {
         return new Response(loginPageHtml(env, url.searchParams.get("error") || ""), {
@@ -46,14 +46,16 @@ export default {
       if (request.method === "POST") {
         return handleLogin(request, env);
       }
-      return new Response("Method not allowed", { status: 405 });
+      return methodNotAllowed("GET, POST");
     }
 
     if (url.pathname === "/logout") {
+      if (request.method !== "POST") return methodNotAllowed("POST");
       return handleLogout(request);
     }
 
     if (url.pathname.startsWith("/p/")) {
+      if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD");
       const [slug, ...rest] = url.pathname.slice(3).split("/").filter(Boolean);
       return handleProject(request, env, slug, rest.join("/"));
     }
@@ -61,7 +63,7 @@ export default {
     if (isAuthEnabled(env)) {
       const ok = await checkSession(request, env);
       if (!ok) {
-        if (url.pathname.startsWith("/api/")) {
+        if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
           return new Response(JSON.stringify({ error: "Sign in required" }), {
             status: 401,
             headers: noStore({ "content-type": "application/json; charset=utf-8" }),
@@ -71,14 +73,16 @@ export default {
       }
     }
 
-    if (url.pathname.startsWith("/api/")) {
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       return handleApi(request, env, url);
     }
 
     if (url.pathname === "/") {
+      if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD");
       return noStoreAsset(await assetFetch(request, env, "/index.html"));
     }
 
+    if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD");
     return noStoreAsset(await env.ASSETS.fetch(request));
   },
 };

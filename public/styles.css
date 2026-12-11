@@ -47,7 +47,8 @@ body {
   line-height: 1.5;
 }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+input:focus:not(:focus-visible), select:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; border-color: var(--accent); }
+.visually-hidden { position: absolute !important; clip-path: inset(50%); overflow: hidden; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
 a { color: var(--accent); }
 button { font-family: inherit; flex-shrink: 0; }
 
@@ -102,7 +103,7 @@ button.btn-icon, #menuBtn {
   inline-size: 26px; block-size: 26px; border-radius: 50%; border: 2px solid transparent;
   cursor: pointer; padding: 0; transition: transform .12s;
 }
-.swatch.selected { border-color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.3); transform: scale(1.1); }
+.swatch.selected { border-color: #0f1119; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0f1119; transform: scale(1.1); }
 
 /* Layout */
 .shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s5); max-inline-size: 1400px; margin: 0 auto; padding: var(--s5) var(--s6) 80px; }
@@ -123,6 +124,7 @@ button.btn-icon, #menuBtn {
 .content-head h2 { font-size: 18px; font-weight: 600; margin: 0; }
 .pill { font-size: 10.5px; font-weight: 600; color: var(--dim); border: 1px solid var(--border2); border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.card-grid .empty-hint { grid-column: 1 / -1; }
 
 /* Cards */
 .card {
@@ -190,7 +192,7 @@ button.btn-icon, #menuBtn {
 .error-msg[hidden] { display: none; }
 input, select, textarea {
   inline-size: 100%; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--border2);
-  background: var(--surface2); color: var(--text); font-family: inherit; font-size: 13px;
+  background: var(--surface2); color: var(--text); font-family: inherit; font-size: 16px;
   transition: border-color .12s, box-shadow .12s;
 }
 textarea { resize: vertical; min-block-size: 64px; }
@@ -209,7 +211,7 @@ fieldset legend { padding-inline: 6px; }
 
 @media (hover: hover) {
   html { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
-  button.primary:hover { background: #08c9e4; border-color: #08c9e4; }
+  button.primary:hover { background: var(--accent); border-color: var(--accent); filter: brightness(1.15); }
   button.secondary:hover { background: var(--surface3); }
   button.ghost:hover { color: var(--text); border-color: var(--accent); }
   button.danger:hover { background: rgba(255,95,102,.18); border-color: var(--danger); }
@@ -242,10 +244,10 @@ fieldset legend { padding-inline: 6px; }
   .shell { padding: 14px 12px 56px; }
   .card { padding: 9px; margin-block-end: 8px; }
   .card h3 { font-size: 12px; }
-  select { padding: 5px 24px 5px 6px; font-size: 10px; }
+  select { padding: 5px 24px 5px 6px; }
   .accent-popup { inset-inline-end: -14px; inline-size: 190px; padding: 12px; }
   .swatches { gap: 4px; }
-  .swatch { inline-size: 22px; block-size: 22px; }
+  .swatch { inline-size: 24px; block-size: 24px; }
   .toast { inset-block-end: 14px; inset-inline-end: 12px; }
 }
 
@@ -253,4 +255,8 @@ fieldset legend { padding-inline: 6px; }
   .header-actions { gap: 4px; }
   .header-actions button:not(.btn-icon) span { display: none; }
   .card-grid { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

@@ -27,7 +27,7 @@ function safeAssetPath(project) {
 
 export async function handleProject(request, env, slug, subpath) {
   const config = await getConfig(env);
-  const project = config.projects.find((p) => p.slug === slug && p.kind === "repo");
+  const project = config.projects.find((p) => p.slug === String(slug || "").toLowerCase() && p.kind === "repo");
   const privateHeaders = { "Cache-Control": "private, no-store" };
 
   if (!project) return notFound(privateHeaders);
@@ -42,7 +42,7 @@ export async function handleProject(request, env, slug, subpath) {
     }
   }
 
-  if (slug === "boxy-svg-editor" && subpath.startsWith("boxy/")) {
+  if (project.slug === "boxy-svg-editor" && subpath.startsWith("boxy/")) {
     return proxyBoxy(request, subpath.slice("boxy/".length), Boolean(project.public));
   }
 
@@ -54,8 +54,10 @@ export async function handleProject(request, env, slug, subpath) {
     ? assetPath + (subpath || project.entry || "index.html")
     : assetPath;
 
+  const assetUrl = new URL("/" + target, request.url);
+  assetUrl.search = new URL(request.url).search;
   const assetResponse = await env.ASSETS.fetch(
-    new Request(new URL("/" + target, request.url), request),
+    new Request(assetUrl, request),
   );
   if (!assetResponse.ok) return notFound(privateHeaders);
 
@@ -65,7 +67,7 @@ export async function handleProject(request, env, slug, subpath) {
     response = new HTMLRewriter()
       .on("head", {
         element(head) {
-          head.prepend(`<base href="/p/${slug}/">`, { html: true });
+          head.prepend(`<base href="/p/${project.slug}/">`, { html: true });
         },
       })
       .transform(response);

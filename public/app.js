@@ -53,7 +53,7 @@ function sanitizeSvg(svg) {
   return String(svg || "")
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, "")
-    .replace(/\son[a-z]+\s*=\s*(["']).*?\1/gi, "")
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
     .replace(/javascript:/gi, "")
     .trim();
 }
@@ -150,6 +150,7 @@ function cardFor(project) {
 
   const heading = el("h3");
   const link = el("a", "card-link", project.name);
+  link.append(el("span", "visually-hidden", " (opens in new tab)"));
   link.href = href || "#";
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -161,6 +162,7 @@ function cardFor(project) {
   const footer = el("footer");
   if (project.kind === "repo" && project.url) {
     const extra = el("a", "ghost", project.linkLabel || "Open link");
+    extra.append(el("span", "visually-hidden", " (opens in new tab)"));
     extra.href = project.url;
     extra.target = "_blank";
     extra.rel = "noopener noreferrer";
@@ -174,7 +176,7 @@ function cardFor(project) {
   remove.addEventListener("click", () => askConfirm(`Delete “${project.name}”?`, () => {
     state.projects = state.projects.filter((p) => p.id !== project.id);
     card.remove();
-    if (!cards.querySelector(".card")) cards.append(el("p", "hint", "No projects here yet. Use “Add project” to create one."));
+    if (!cards.querySelector(".card")) cards.append(el("p", "hint empty-hint", "No projects here yet. Use “Add project” to create one."));
     $("#count").textContent = String(cards.querySelectorAll(".card").length);
     renderNav();
     markDirty();
@@ -192,7 +194,7 @@ function render() {
     : state.groups.find((g) => g.id === activeGroup)?.name || "Projects";
   $("#count").textContent = String(visible.length);
   cards.replaceChildren(...visible.map(cardFor));
-  if (!visible.length) cards.append(el("p", "hint", "No projects here yet. Use “Add project” to create one."));
+  if (!visible.length) cards.append(el("p", "hint empty-hint", "No projects here yet. Use “Add project” to create one."));
 }
 
 function askConfirm(message, onConfirm) {
@@ -224,10 +226,21 @@ function setFieldError(input, invalid) {
   else input.removeAttribute("aria-describedby");
 }
 
+function clearSlugDup() {
+  const dupError = $("#p-slug-dup-error");
+  if (dupError) dupError.hidden = true;
+  const slugField = $("#p-slug");
+  if (!slugField) return;
+  const ids = (slugField.getAttribute("aria-describedby") || "").split(/\s+/).filter((v) => v && v !== "p-slug-dup-error");
+  if (ids.length) slugField.setAttribute("aria-describedby", ids.join(" "));
+  else slugField.removeAttribute("aria-describedby");
+}
+
 for (const input of document.querySelectorAll("input[data-error]")) {
   input.addEventListener("blur", () => { if (input.value) setFieldError(input, !input.checkValidity()); });
   input.addEventListener("input", () => { if (input.getAttribute("aria-invalid") === "true" && input.checkValidity()) setFieldError(input, false); });
 }
+$("#p-slug").addEventListener("input", () => clearSlugDup());
 
 function fillGroups() {
   const select = $("#p-group");
@@ -246,6 +259,14 @@ function showKindFields(kind) {
     const input = field.querySelector("input, select, textarea");
     if (input && (input.id === "p-path" || input.id === "p-url")) input.required = visible;
   }
+  syncEntryVisibility(kind);
+}
+
+function syncEntryVisibility(kind) {
+  const kindValue = kind || document.querySelector('input[name="kind"]:checked')?.value || "repo";
+  const path = $("#p-path").value.trim();
+  const field = $("#p-entry-field");
+  if (field) field.hidden = !(kindValue === "repo" && (!path || path.endsWith("/")));
 }
 
 function showIconFields(mode) {
@@ -302,6 +323,7 @@ $("#p-icon-file").addEventListener("change", async (event) => {
 for (const radio of document.querySelectorAll('input[name="kind"]')) {
   radio.addEventListener("change", () => showKindFields(radio.value));
 }
+$("#p-path").addEventListener("input", () => syncEntryVisibility());
 for (const radio of document.querySelectorAll('input[name="iconMode"]')) {
   radio.addEventListener("change", () => { iconTouched = true; showIconFields(radio.value); });
 }
@@ -314,6 +336,7 @@ function openProject(project = null) {
   const form = $("#project-form");
   form.reset();
   for (const input of form.querySelectorAll("input[data-error]")) setFieldError(input, false);
+  clearSlugDup();
   fillGroups();
   $("#project-title").textContent = project ? "Edit project" : "Add project";
   $("#delete-project").hidden = !project;
@@ -384,6 +407,22 @@ $("#project-form").addEventListener("submit", async (event) => {
   }
   if (!valid) { fields.find((f) => f.getAttribute("aria-invalid") === "true")?.focus(); return; }
 
+  const slugValue = $("#p-slug").value.trim().toLowerCase();
+  const duplicate = state.projects.some((p) => p.slug === slugValue && p.id !== editingId);
+  if (duplicate) {
+    const slugField = $("#p-slug");
+    setFieldError(slugField, false);
+    const dupError = $("#p-slug-dup-error");
+    if (dupError) dupError.hidden = false;
+    const described = new Set((slugField.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+    described.add("p-slug-dup-error");
+    slugField.setAttribute("aria-describedby", [...described].join(" "));
+    slugField.setAttribute("aria-invalid", "true");
+    announce("That slug is already used by another project.");
+    slugField.focus();
+    return;
+  }
+
   let icon;
   const iconMode = form.querySelector('input[name="iconMode"]:checked').value;
   if (iconMode === "random" && originalIcon && !iconTouched) {
@@ -423,27 +462,20 @@ $("#project-form").addEventListener("submit", async (event) => {
 
   const existing = state.projects.find((p) => p.id === editingId);
   const url = kind === "external" ? $("#p-url").value.trim() : ($("#p-extra-url").value.trim() || null);
-  const linkLabel = $("#p-link-label").value.trim() || null;
+  const linkLabel = kind === "repo" ? ($("#p-link-label").value.trim() || null) : null;
   const project = {
     id: existing?.id || `p-${crypto.randomUUID().slice(0, 8)}`,
     groupId: $("#p-group").value || state.groups[0]?.id || null,
     name: $("#p-name").value.trim(),
-    slug: $("#p-slug").value.trim().toLowerCase(),
+    slug: slugValue,
     icon,
     kind,
     assetPath: kind === "repo" ? $("#p-path").value.trim().replace(/^\/+/, "") : null,
-    entry: kind === "repo" && $("#p-entry").value.trim() ? $("#p-entry").value.trim() : null,
-    public: $("#p-public").checked,
+    entry: kind === "repo" && $("#p-path").value.trim().endsWith("/") && $("#p-entry").value.trim() ? $("#p-entry").value.trim() : null,
+    public: kind === "repo" ? $("#p-public").checked : false,
     url,
     linkLabel,
   };
-
-  const duplicate = state.projects.some((p) => p.slug === project.slug && p.id !== project.id);
-  if (duplicate) {
-    setFieldError($("#p-slug"), true);
-    announce("That slug is already used by another project.");
-    return;
-  }
 
   if (existing) state.projects[state.projects.indexOf(existing)] = project;
   else state.projects.push(project);

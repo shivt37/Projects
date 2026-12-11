@@ -1,6 +1,7 @@
 node_modules/
 .dev.vars
 .wrangler/
+.debug/
 *.log
 .DS_Store
 /npx

@@ -12,7 +12,7 @@
       "icon": {
         "mode": "iconify",
         "id": "mdi:pencil",
-        "svgUrl": "https://api.iconify.design/mdi/pencil.svg",
+        "svgUrl": "https://api.iconify.design/mdi/pencil.svg?color=%2306b6d4",
         "license": "Apache-2.0"
       },
       "kind": "repo",
@@ -29,7 +29,7 @@
       "icon": {
         "mode": "iconify",
         "id": "mdi:vector-square",
-        "svgUrl": "https://api.iconify.design/mdi/vector-square.svg",
+        "svgUrl": "https://api.iconify.design/mdi/vector-square.svg?color=%2306b6d4",
         "license": "Apache-2.0"
       },
       "kind": "repo",
@@ -46,7 +46,7 @@
       "icon": {
         "mode": "iconify",
         "id": "mdi:view-grid",
-        "svgUrl": "https://api.iconify.design/mdi/view-grid.svg",
+        "svgUrl": "https://api.iconify.design/mdi/view-grid.svg?color=%2306b6d4",
         "license": "Apache-2.0"
       },
       "kind": "repo",
@@ -63,7 +63,7 @@
       "icon": {
         "mode": "iconify",
         "id": "mdi:star",
-        "svgUrl": "https://api.iconify.design/mdi/star.svg",
+        "svgUrl": "https://api.iconify.design/mdi/star.svg?color=%2306b6d4",
         "license": "Apache-2.0"
       },
       "kind": "repo",

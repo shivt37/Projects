@@ -26,15 +26,15 @@
     <div><h1 id="app-title">Projects Gateway</h1><p class="sub">Your projects, one place</p></div>
   </div>
   <div class="header-actions">
-    <button type="button" id="add-group" class="secondary">
+    <button type="button" id="add-group" class="secondary" aria-label="Add group">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       <span>Group</span>
     </button>
-    <button type="button" id="add-project" class="primary">
+    <button type="button" id="add-project" class="primary" aria-label="Add project">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       <span>Project</span>
     </button>
-    <button type="button" id="save" class="btn-save">
+    <button type="button" id="save" class="btn-save" aria-label="Save">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       <span>Save</span>
     </button>
@@ -93,6 +93,7 @@
       <span id="p-slug-hint" class="hint">Lowercase letters, digits, hyphen or underscore. Opens at /p/&lt;slug&gt;.</span>
       <input type="text" id="p-slug" name="slug" maxlength="64" pattern="[a-z0-9][a-z0-9-_]{0,63}" required aria-invalid="false" aria-describedby="p-slug-hint" data-error="p-slug-error" spellcheck="false" autocapitalize="off" autocorrect="off">
       <div id="p-slug-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Use lowercase letters, digits, - or _.</div>
+      <div id="p-slug-dup-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> That slug is already used by another project.</div>
     </div>
     <div class="field">
       <label class="field-label" for="p-group">Group</label>
@@ -106,12 +107,12 @@
       </div>
     </fieldset>
     <div class="field" data-when="repo">
-      <label class="field-label" for="p-path">GitHub path <span aria-hidden="true">*</span></label>
+      <label class="field-label" for="p-path">Project path (under public/) <span aria-hidden="true">*</span></label>
       <span id="p-path-hint" class="hint">Relative to public/, e.g. projects/site/ or projects/page.html.</span>
       <input type="text" id="p-path" name="assetPath" maxlength="500" required aria-invalid="false" aria-describedby="p-path-hint" data-error="p-path-error" spellcheck="false" autocapitalize="off" autocorrect="off">
       <div id="p-path-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Enter a repo path.</div>
     </div>
-    <div class="field" data-when="repo">
+    <div class="field" id="p-entry-field">
       <label class="field-label" for="p-entry">Entry file <span class="optional">(optional)</span></label>
       <input type="text" id="p-entry" name="entry" maxlength="200" placeholder="index.html" spellcheck="false" autocapitalize="off" autocorrect="off">
     </div>
@@ -125,11 +126,11 @@
       <label class="field-label" for="p-extra-url">Extra link <span class="optional">(optional)</span></label>
       <input type="url" id="p-extra-url" name="extraUrl" maxlength="2000" placeholder="https://example.com">
     </div>
-    <div class="field">
+    <div class="field" data-when="repo">
       <label class="field-label" for="p-link-label">Link label <span class="optional">(optional)</span></label>
       <input type="text" id="p-link-label" name="linkLabel" maxlength="80" placeholder="Open link">
     </div>
-    <label class="check"><input type="checkbox" id="p-public" name="public"> Public — open without the gateway PIN</label>
+    <div data-when="repo"><label class="check"><input type="checkbox" id="p-public" name="public"> Public — open without the gateway PIN</label></div>
     <fieldset>
       <legend>Icon</legend>
       <div class="choice-row">

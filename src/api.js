@@ -3,12 +3,13 @@ import { getConfig, saveConfig } from "./store.js";
 const ICONIFY = "https://api.iconify.design";
 const FALLBACK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 12h10M12 7v10"/></svg>';
 
-function json(payload, status = 200) {
+function json(payload, status = 200, headers = {}) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "Cache-Control": "private, no-store",
+      ...headers,
     },
   });
 }
@@ -87,6 +88,10 @@ export async function handleApi(request, env, url) {
   if (pathname === "/api/random-icon" && request.method === "POST") {
     return json(await pickRandomIcon());
   }
+
+  if (pathname === "/api/state") return json({ error: "Method not allowed" }, 405, { Allow: "GET" });
+  if (pathname === "/api/config") return json({ error: "Method not allowed" }, 405, { Allow: "POST" });
+  if (pathname === "/api/random-icon") return json({ error: "Method not allowed" }, 405, { Allow: "POST" });
 
   return json({ error: "Not found" }, 404);
 }
