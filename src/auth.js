@@ -183,7 +183,6 @@ button{font:inherit;cursor:pointer;min-block-size:44px;padding:9px 16px;border:1
 .alert.error{border-color:rgba(255,95,102,.4);background:rgba(255,95,102,.10);color:#ffd9db}
 .visually-hidden{position:absolute!important;clip-path:inset(50%);overflow:hidden;inline-size:1px;block-size:1px;margin:-1px;padding:0;border:0;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-@media (pointer:coarse){input[type=password],#pin{font-size:16px}}
 `;
 
 export function loginPageHtml(env, error = "", next = "") {

@@ -167,7 +167,7 @@ button.btn-icon, #menuBtn {
 /* Dialogs */
 .confirm-modal {
   background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r2);
-  padding: 20px; inline-size: min(400px, calc(100vw - 40px)); position: fixed; inset: 0;
+  padding: 20px; inline-size: min(400px, calc(100vw - 40px)); max-inline-size: none; position: fixed; inset: 0;
   block-size: fit-content; max-block-size: calc(100vh - 40px); overflow-y: auto; margin: auto;
   box-shadow: 0 28px 60px -16px rgba(0,0,0,.9);
 }
@@ -241,8 +241,9 @@ fieldset legend { padding-inline: 6px; }
 @media (max-width: 767px) {
   .confirm-modal {
     inset: auto 0 0 0; margin: 0; border-radius: var(--r2) var(--r2) 0 0;
-    inline-size: 100%; max-block-size: 86dvh; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    inline-size: 100%; max-inline-size: none; max-block-size: 86dvh; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   }
+  .confirm-modal.project-dialog { inline-size: 100%; }
   .confirm-modal::before { content: ''; display: block; inline-size: 36px; block-size: 4px; border-radius: 99px; background: var(--border2); margin: 0 auto 14px; }
 }
 
@@ -265,10 +266,6 @@ fieldset legend { padding-inline: 6px; }
 @media (max-width: 380px) {
   .header-actions { gap: 4px; }
   .card-grid { gap: 6px; }
-}
-
-@media (pointer: coarse) {
-  input, select, textarea { font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
