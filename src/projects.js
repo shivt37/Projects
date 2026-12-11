@@ -11,7 +11,7 @@ function notFound(headers) {
 
 function withCache(response, isPublic) {
   const headers = new Headers(response.headers);
-  headers.set("Cache-Control", isPublic ? "public, max-age=3600" : "private, no-store");
+  headers.set("Cache-Control", isPublic ? "public, max-age=60, stale-while-revalidate=300" : "private, no-store");
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,

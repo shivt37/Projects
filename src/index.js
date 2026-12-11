@@ -35,16 +35,6 @@ function withSecurityHeaders(response, request) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-async function noStoreAsset(response) {
-  const headers = new Headers(response.headers);
-  headers.set("Cache-Control", "private, no-store");
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
 function assetFetch(request, env, path) {
   return env.ASSETS.fetch(new Request(new URL(path, request.url), request));
 }
@@ -94,11 +84,11 @@ async function route(request, env) {
 
   if (url.pathname === "/") {
     if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD");
-    return noStoreAsset(await assetFetch(request, env, "/index.html"));
+    return assetFetch(request, env, "/index.html");
   }
 
   if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD");
-  return noStoreAsset(await env.ASSETS.fetch(request));
+  return env.ASSETS.fetch(request);
 }
 
 export default {

@@ -6,7 +6,7 @@ const ACCENT_COLORS = [
   { name: 'Amber', hex: '#fb923c' }, { name: 'Gold', hex: '#f59e0b' },
   { name: 'Rose', hex: '#f43f5e' }, { name: 'Magenta', hex: '#e63d64' },
   { name: 'Sky Blue', hex: '#60a5fa' }, { name: 'Ice Blue', hex: '#38bdf8' },
-  { name: 'Indigo', hex: '#818cf8' }, { name: 'Violet', hex: '#5550f7' },
+  { name: 'Indigo', hex: '#818cf8' }, { name: 'Violet', hex: '#7570ff' },
   { name: 'Cyan', hex: '#06b6d4' }, { name: 'Emerald', hex: '#19be81' },
   { name: 'Pure White', hex: '#e2e8f0' }, { name: 'Slate', hex: '#94a3b8' },
 ];
@@ -16,8 +16,11 @@ let activeGroup = "all";
 let editingId = null;
 let originalIcon = null;
 let iconTouched = false;
+let generatedIcon = null;
 let pendingDelete = null;
 let dirty = false;
+let formSnapshot = null;
+let filterQuery = "";
 
 const $ = (selector) => document.querySelector(selector);
 const cards = $("#cards");
@@ -42,6 +45,11 @@ function announce(message) {
   statusEl.classList.add("show");
   clearTimeout(announce.timer);
   announce.timer = setTimeout(() => statusEl.classList.remove("show"), 3200);
+}
+
+function setDialogStatus(message) {
+  const el = $("#project-dialog-status");
+  if (el) el.textContent = message;
 }
 
 function markDirty() {
@@ -83,22 +91,65 @@ function safeHref(u) {
   }
 }
 
-async function load() {
-  const response = await fetch("/api/state", { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`State request failed (${response.status})`);
-  const config = await response.json();
-  state.v = config.v;
-  state.groups = config.groups || [];
-  state.projects = config.projects || [];
-  render();
+function isHttpUrl(s) {
+  try {
+    const u = new URL(String(s).trim());
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
+
+const loadStateEl = $("#load-state");
+const loadMessageEl = $("#load-message");
+const loadSpinnerEl = $("#load-spinner");
+const retryLoadBtn = $("#retry-load");
+
+function setLoadState(mode, message = "") {
+  if (!loadStateEl) return;
+  if (mode === "idle") { loadStateEl.hidden = true; return; }
+  loadStateEl.hidden = false;
+  if (loadMessageEl) loadMessageEl.textContent = message;
+  if (loadSpinnerEl) loadSpinnerEl.hidden = mode !== "loading";
+  if (retryLoadBtn) retryLoadBtn.hidden = mode !== "error";
+}
+
+async function load() {
+  setLoadState("loading", "Loading projects…");
+  try {
+    const response = await fetch("/api/state", { headers: { Accept: "application/json" } });
+    if (!response.ok) {
+      let code = "";
+      try { code = (await response.json()).code || ""; } catch {}
+      const err = new Error(`State request failed (${response.status})`);
+      err.status = response.status;
+      err.code = code;
+      throw err;
+    }
+    const config = await response.json();
+    state.v = config.v;
+    state.groups = config.groups || [];
+    state.projects = config.projects || [];
+    setLoadState("idle");
+    render();
+  } catch (error) {
+    const message = error.code === "CONFIG_CORRUPT"
+      ? "Stored config is corrupt. Restore it from backup (see README), then retry."
+      : `Couldn’t load your projects (${error.message}). Check your connection and retry.`;
+    setLoadState("error", message);
+    announce(message);
+  }
+}
+
+if (retryLoadBtn) retryLoadBtn.addEventListener("click", () => load());
 
 function renderNavInto(container, isDrawer) {
   container.replaceChildren();
-  const choose = (id) => { activeGroup = id; render(); if (isDrawer) closeDrawer(); };
+  const choose = (id) => { activeGroup = id; if (isDrawer) closeDrawer(); render(); };
 
   const all = el("button", "group-btn");
   all.type = "button";
+  all.dataset.fid = "group-all";
   all.append(el("span", null, "All projects"), el("span", "count", String(state.projects.length)));
   all.setAttribute("aria-current", activeGroup === "all" ? "true" : "false");
   all.addEventListener("click", () => choose("all"));
@@ -110,11 +161,13 @@ function renderNavInto(container, isDrawer) {
     const button = el("button", "group-btn");
     button.type = "button";
     button.append(el("span", null, group.name), el("span", "count", String(count)));
+    button.dataset.fid = `group-${group.id}`;
     button.setAttribute("aria-current", activeGroup === group.id ? "true" : "false");
     button.addEventListener("click", () => choose(group.id));
 
     const remove = el("button", "group-del");
     remove.type = "button";
+    remove.dataset.fid = `group-del-${group.id}`;
     remove.innerHTML = X_SVG;
     remove.title = `Remove ${group.name}`;
     remove.setAttribute("aria-label", `Remove group ${group.name}`);
@@ -164,6 +217,7 @@ function cardFor(project) {
   const heading = el("h3");
   const link = el("a", "card-link", project.name);
   link.append(el("span", "visually-hidden", " (opens in new tab)"));
+  link.dataset.fid = `card-${project.id}`;
   link.href = safeHref(href);
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -176,6 +230,7 @@ function cardFor(project) {
   if (project.kind === "repo" && project.url) {
     const extra = el("a", "ghost", project.linkLabel || "Open link");
     extra.append(el("span", "visually-hidden", " (opens in new tab)"));
+    extra.dataset.fid = `extra-${project.id}`;
     extra.href = safeHref(project.url);
     extra.target = "_blank";
     extra.rel = "noopener noreferrer";
@@ -183,9 +238,11 @@ function cardFor(project) {
   }
   const edit = el("button", "ghost", "Edit");
   edit.type = "button";
+  edit.dataset.fid = `edit-${project.id}`;
   edit.addEventListener("click", () => openProject(project));
   const remove = el("button", "danger", "Delete");
   remove.type = "button";
+  remove.dataset.fid = `delete-${project.id}`;
   remove.addEventListener("click", () => askConfirm(`Delete “${project.name}”?`, () => {
     state.projects = state.projects.filter((p) => p.id !== project.id);
     card.remove();
@@ -193,6 +250,7 @@ function cardFor(project) {
     $("#count").textContent = String(cards.querySelectorAll(".card").length);
     renderNav();
     markDirty();
+    $("#section-title")?.focus({ preventScroll: true });
   }));
   footer.append(edit, remove);
   card.append(footer);
@@ -200,15 +258,36 @@ function cardFor(project) {
 }
 
 function render() {
+  const ae = document.activeElement;
+  const fid = ae?.dataset?.fid;
+  const scope = ae?.closest?.("#group-nav,#drawer-nav,#cards")?.id;
+  const selStart = ae && "selectionStart" in ae ? ae.selectionStart : null;
   renderNav();
-  const visible = state.projects.filter((p) => activeGroup === "all" || p.groupId === activeGroup);
+  const q = filterQuery.trim().toLowerCase();
+  const visible = state.projects.filter((p) => (activeGroup === "all" || p.groupId === activeGroup) && (!q || p.name.toLowerCase().includes(q) || p.slug.includes(q)));
   $("#section-title").textContent = activeGroup === "all"
     ? "All projects"
     : state.groups.find((g) => g.id === activeGroup)?.name || "Projects";
   $("#count").textContent = String(visible.length);
   cards.replaceChildren(...visible.map(cardFor));
-  if (!visible.length) cards.append(el("p", "hint empty-hint", "No projects here yet. Use “Add project” to create one."));
+  if (!visible.length) cards.append(el("p", "hint empty-hint", q ? `No projects match “${filterQuery.trim()}”. Try a different filter.` : "No projects here yet. Use “Add project” to create one."));
+  if (fid) {
+    const root = scope ? document.getElementById(scope) : document;
+    const esc = window.CSS?.escape ? CSS.escape(fid) : fid;
+    const target = root?.querySelector(`[data-fid="${esc}"]`);
+    if (target) {
+      target.focus({ preventScroll: true });
+      if (selStart != null && "setSelectionRange" in target) { try { target.setSelectionRange(selStart, selStart); } catch {} }
+    } else {
+      $("#section-title")?.focus({ preventScroll: true });
+    }
+  }
 }
+
+$("#project-filter")?.addEventListener("input", (event) => {
+  filterQuery = event.target.value;
+  render();
+});
 
 function askConfirm(message, onConfirm) {
   $("#confirm-message").textContent = message;
@@ -223,10 +302,36 @@ $("#confirm-delete").addEventListener("click", () => {
   confirmDialog.close();
   if (action) action();
 });
+confirmDialog.addEventListener("close", () => { pendingDelete = null; });
 
 for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
+
+function snapshotForm() {
+  const entries = [...new FormData($("#project-form")).entries()].map(([k, v]) => [k, v instanceof File ? v.name : v]);
+  return JSON.stringify(entries);
+}
+
+function formDirty() {
+  try { return formSnapshot !== null && snapshotForm() !== formSnapshot; } catch { return false; }
+}
+
+projectDialog.addEventListener("cancel", (event) => {
+  if (!formDirty()) return;
+  event.preventDefault();
+  askConfirm("Discard changes to this project?", () => projectDialog.close());
+});
+projectDialog.addEventListener("click", (event) => {
+  if (event.target !== projectDialog || !formDirty()) return;
+  const rect = projectDialog.getBoundingClientRect();
+  const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height && rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+  if (!inside) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    askConfirm("Discard changes to this project?", () => projectDialog.close());
+  }
+});
 
 function setFieldError(input, invalid) {
   input.setAttribute("aria-invalid", invalid ? "true" : "false");
@@ -254,6 +359,11 @@ for (const input of document.querySelectorAll("input[data-error]")) {
   input.addEventListener("input", () => { if (input.getAttribute("aria-invalid") === "true" && input.checkValidity()) setFieldError(input, false); });
 }
 $("#p-slug").addEventListener("input", () => clearSlugDup());
+for (const field of [$("#p-extra-url"), $("#p-icon-url")]) {
+  field?.addEventListener("input", () => {
+    if (!field.value.trim() || (field.checkValidity() && isHttpUrl(field.value))) field.setAttribute("aria-invalid", "false");
+  });
+}
 
 function fillGroups() {
   const select = $("#p-group");
@@ -292,6 +402,7 @@ function previewIcon(icon) {
   const image = $("#icon-preview");
   const source = iconSrc(icon);
   if (!source) { image.hidden = true; image.removeAttribute("src"); return; }
+  image.onerror = () => { image.hidden = true; setDialogStatus("That file isn’t a usable SVG image."); };
   image.src = source;
   image.alt = "Selected icon preview";
   image.hidden = false;
@@ -304,20 +415,27 @@ function setIconMode(mode) {
 }
 
 async function generateIcon() {
+  setDialogStatus("Choosing an icon…");
   announce("Choosing an icon…");
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch("/api/random-icon", { method: "POST" });
+    const response = await fetch("/api/random-icon", { method: "POST", signal: controller.signal });
     if (!response.ok) throw new Error(`Icon request failed (${response.status})`);
     const icon = await response.json();
     iconTouched = true;
+    generatedIcon = { svg: icon.svgText || "", id: icon.id || "", license: icon.license || "", svgUrl: icon.svgUrl || null };
     $("#p-icon-code").value = icon.svgText || "";
     $("#p-icon-code").dataset.license = icon.license || "";
     $("#p-icon-code").dataset.iconId = icon.id || "";
-    setIconMode("inline");
     previewIcon({ mode: "inline", svg: icon.svgText });
+    setDialogStatus("Icon chosen.");
     announce("Icon chosen.");
   } catch {
+    setDialogStatus("Could not reach the icon service. You can paste or upload an SVG instead.");
     announce("Could not reach the icon service. You can paste or upload an SVG instead.");
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -326,8 +444,21 @@ $("#random-icon").addEventListener("click", generateIcon);
 $("#p-icon-file").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
+  if (file.size > 512 * 1024) {
+    setDialogStatus(`That SVG is ${Math.round(file.size / 1024)} KB — pick one under 512 KB.`);
+    announce("That SVG file is too large (over 512 KB).");
+    event.target.value = "";
+    return;
+  }
   const svg = sanitizeSvg(await file.text());
+  if (svg.length > 200000) {
+    setDialogStatus("That SVG is over the 200,000-character limit — trim it down before uploading.");
+    announce("That SVG is over the 200,000-character limit.");
+    event.target.value = "";
+    return;
+  }
   iconTouched = true;
+  generatedIcon = null;
   $("#p-icon-code").value = svg;
   setIconMode("inline");
   previewIcon({ mode: "inline", svg });
@@ -338,11 +469,30 @@ for (const radio of document.querySelectorAll('input[name="kind"]')) {
 }
 $("#p-path").addEventListener("input", () => syncEntryVisibility());
 for (const radio of document.querySelectorAll('input[name="iconMode"]')) {
-  radio.addEventListener("change", () => { iconTouched = true; showIconFields(radio.value); });
+  radio.addEventListener("change", () => {
+    iconTouched = true;
+    showIconFields(radio.value);
+    if (radio.value === "random") {
+      if (generatedIcon?.svg) previewIcon({ mode: "inline", svg: generatedIcon.svg });
+      else if (originalIcon) { iconTouched = false; previewIcon(originalIcon); }
+      else { const img = $("#icon-preview"); if (img) { img.hidden = true; img.removeAttribute("src"); } }
+    }
+  });
 }
 for (const id of ["p-icon-url", "p-icon-code"]) {
   $(`#${id}`).addEventListener("input", () => { iconTouched = true; });
 }
+$("#p-icon-code").addEventListener("input", (event) => {
+  const len = event.target.value.length;
+  if (len > 200000) {
+    setDialogStatus("That SVG is over the 200,000-character limit and will not save correctly — trim it down.");
+  } else {
+    const st = $("#project-dialog-status");
+    if (st && st.textContent.startsWith("That SVG is over")) st.textContent = "";
+    if (event.target.value.trim()) previewIcon({ mode: "inline", svg: event.target.value });
+    else { const img = $("#icon-preview"); if (img) { img.hidden = true; img.removeAttribute("src"); } }
+  }
+});
 
 function openProject(project = null) {
   editingId = project?.id || null;
@@ -350,11 +500,14 @@ function openProject(project = null) {
   form.reset();
   for (const input of form.querySelectorAll("input[data-error]")) setFieldError(input, false);
   clearSlugDup();
+  $("#p-extra-url")?.setAttribute("aria-invalid", "false");
+  $("#p-icon-url")?.setAttribute("aria-invalid", "false");
   fillGroups();
   $("#project-title").textContent = project ? "Edit project" : "Add project";
   $("#delete-project").hidden = !project;
   originalIcon = project?.icon || null;
   iconTouched = false;
+  generatedIcon = null;
 
   if (project) {
     $("#p-name").value = project.name;
@@ -384,6 +537,8 @@ function openProject(project = null) {
     $("#icon-preview").hidden = true;
   }
   showKindFields(project?.kind === "external" ? "external" : "repo");
+  setDialogStatus("");
+  formSnapshot = snapshotForm();
   projectDialog.showModal();
 }
 
@@ -432,26 +587,55 @@ $("#project-form").addEventListener("submit", async (event) => {
     slugField.setAttribute("aria-describedby", [...described].join(" "));
     slugField.setAttribute("aria-invalid", "true");
     announce("That slug is already used by another project.");
+    setDialogStatus("That slug is already used by another project.");
     slugField.focus();
     return;
   }
 
   let icon;
   const iconMode = form.querySelector('input[name="iconMode"]:checked').value;
+  const extraUrlField = $("#p-extra-url");
+  const iconUrlField = $("#p-icon-url");
+  const entryField = $("#p-entry");
+  const badExtra = kind === "repo" && extraUrlField.value.trim() && (!extraUrlField.checkValidity() || !isHttpUrl(extraUrlField.value));
+  const badIconUrl = iconMode === "url" && iconUrlField.value.trim() && (!iconUrlField.checkValidity() || !isHttpUrl(iconUrlField.value));
+  const badEntry = kind === "repo" && entryField.value.trim() && /(^|\/)\.\.(\/|$)/.test(entryField.value.trim().replace(/\\/g, "/"));
+  const badPaste = iconMode === "inline" && $("#p-icon-code").value.length > 200000;
+  if (badPaste) {
+    setDialogStatus("That SVG is over the 200,000-character limit — trim it down before saving.");
+    $("#p-icon-code").focus();
+    return;
+  }
+  if (badExtra || badIconUrl || badEntry) {
+    if (badEntry) setFieldError(entryField, true);
+    if (badExtra) extraUrlField.setAttribute("aria-invalid", "true");
+    if (badIconUrl) iconUrlField.setAttribute("aria-invalid", "true");
+    setDialogStatus("Check the highlighted fields: links must be valid http(s) URLs and the entry path must not contain “..”.");
+    (badEntry ? entryField : badExtra ? extraUrlField : iconUrlField).focus();
+    return;
+  }
   if (iconMode === "random" && originalIcon && !iconTouched) {
     icon = originalIcon;
+  } else if (iconMode === "random" && iconTouched && generatedIcon?.svg) {
+    icon = { mode: "inline", svg: generatedIcon.svg, id: generatedIcon.id || "custom:icon", license: generatedIcon.license || "", svgUrl: generatedIcon.svgUrl || null };
   } else if (iconMode === "random") {
     try {
-      const response = await fetch("/api/random-icon", { method: "POST" });
-      if (!response.ok) throw new Error(`Icon request failed (${response.status})`);
-      const data = await response.json();
-      icon = {
-        mode: "inline",
-        svg: data.svgText,
-        id: data.id,
-        license: data.license,
-        svgUrl: data.svgUrl,
-      };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const response = await fetch("/api/random-icon", { method: "POST", signal: controller.signal });
+        if (!response.ok) throw new Error(`Icon request failed (${response.status})`);
+        const data = await response.json();
+        icon = {
+          mode: "inline",
+          svg: data.svgText,
+          id: data.id,
+          license: data.license,
+          svgUrl: data.svgUrl,
+        };
+      } finally {
+        clearTimeout(timer);
+      }
     } catch {
       icon = originalIcon || DEFAULT_ICON;
     }
@@ -613,6 +797,7 @@ function initAccent() {
       try { localStorage.setItem(ACCENT_STORAGE_KEY, color.hex); } catch {}
       popup.hidden = true;
       button.setAttribute("aria-expanded", "false");
+      button.focus();
     });
     swatch.addEventListener("keydown", (event) => {
       const items = [...grid.children];
@@ -624,6 +809,7 @@ function initAccent() {
       else if (event.key === "End") next = items.length - 1;
       if (next === null) return;
       event.preventDefault();
+      items.forEach((item, i) => { item.tabIndex = i === next ? 0 : -1; });
       items[next].focus();
     });
     grid.append(swatch);
@@ -636,6 +822,24 @@ function initAccent() {
   button.addEventListener("click", () => {
     popup.hidden = !popup.hidden;
     button.setAttribute("aria-expanded", popup.hidden ? "false" : "true");
+    if (!popup.hidden) {
+      const cur = document.documentElement.style.getPropertyValue("--accent").trim().toLowerCase();
+      const entry = ACCENT_COLORS.find((c) => c.hex.toLowerCase() === cur);
+      if (entry) applyAccent(entry.hex);
+    }
+  });
+  button.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || popup.hidden) return;
+    event.preventDefault();
+    popup.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  });
+  popup.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    popup.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    button.focus();
   });
   document.addEventListener("click", (event) => {
     if (!popup.hidden && !popup.contains(event.target) && !button.contains(event.target)) {
@@ -652,4 +856,4 @@ window.addEventListener("beforeunload", (event) => {
   event.returnValue = "";
 });
 
-load().catch((error) => announce(error.message));
+load();

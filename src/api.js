@@ -32,7 +32,7 @@ function normalizeSvgSize(svg) {
 
 async function pickRandomIcon() {
   try {
-    const collectionsResponse = await fetch(`${ICONIFY}/collections`);
+    const collectionsResponse = await fetch(`${ICONIFY}/collections`, { signal: AbortSignal.timeout(4000) });
     const collections = await collectionsResponse.json();
     const prefixes = Object.entries(collections)
       .filter(([, value]) => value && value.palette === false && value.total >= 20 && value.total <= 1500)
@@ -40,7 +40,7 @@ async function pickRandomIcon() {
     if (!prefixes.length) throw new Error("no suitable icon sets");
 
     const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-    const collectionResponse = await fetch(`${ICONIFY}/collection?prefix=${encodeURIComponent(prefix)}`);
+    const collectionResponse = await fetch(`${ICONIFY}/collection?prefix=${encodeURIComponent(prefix)}`, { signal: AbortSignal.timeout(4000) });
     const collection = await collectionResponse.json();
     const hidden = new Set(collection.hidden || []);
     const aliases = new Set(Object.keys(collection.aliases || {}));
@@ -51,7 +51,7 @@ async function pickRandomIcon() {
     const name = names[Math.floor(Math.random() * names.length)];
     const id = `${prefix}:${name}`;
     const svgUrl = `${ICONIFY}/${prefix}/${name}.svg?color=%2306b6d4`;
-    const svgResponse = await fetch(svgUrl);
+    const svgResponse = await fetch(svgUrl, { signal: AbortSignal.timeout(4000) });
     if (!svgResponse.ok) throw new Error(`iconify ${svgResponse.status}`);
     const svgText = normalizeSvgSize(sanitizeSvg(await svgResponse.text()));
     if (!svgText.startsWith("<svg")) throw new Error("invalid svg");
