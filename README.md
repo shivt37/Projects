@@ -17,9 +17,9 @@ cp .dev.vars.example .dev.vars
 npx wrangler dev --port 8080
 ```
 
-Open http://127.0.0.1:8080/. Wrangler emulates KV locally under `.wrangler/state`. Replace the placeholder namespace ID in `wrangler.toml` with a real one before deploying.
+Open http://127.0.0.1:8080/. Wrangler emulates KV locally under `.wrangler/state`. Verify the namespace ID in `wrangler.toml` is the intended production namespace before deploying.
 
-Run the smoke test (it starts its own Worker on port 8080 and resets local KV state):
+Run the smoke test (it starts its own Worker on port 8080, resets local KV state, and kills any process listening on port 8080 plus every wrangler/miniflare Node process on this machine — do not run it while another dev server you care about is up). The script exits non-zero if any check fails:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\testing\e2e.ps1
@@ -34,7 +34,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\testing\e2e.ps1
   - Subpaths such as `/p/<slug>/css/styles.css` are mapped to the same folder, so CSS/JS/images keep working.
   - A `<base href="/p/<slug>/">` tag is injected into folder-based entry pages so relative asset references resolve correctly.
   - `public: true` lets anyone with the URL open the project without a PIN. The gateway itself stays gated.
-- External-link projects use their own URL and ignore `slug`/`assetPath`.
+- External-link projects use their own URL; `assetPath`/`entry` are ignored for them, but `slug` is still required and uniquified by the server.
 - Icons can be uploaded as SVG, linked by URL, pasted as SVG code, or generated once with the Iconify API. The result is stored in KV.
 
 ## PIN and dashboard changes
@@ -43,6 +43,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\testing\e2e.ps1
 - Disable PIN: set the `AUTH_ENABLED` variable to `false` in the Cloudflare dashboard (or in `.dev.vars` locally). When unset it defaults to `true` in code.
 - `wrangler.toml` declares **no** `[vars]` and no secrets. It has `keep_vars = true`, so dashboard variables are preserved on deploy, and deploys never delete secrets. Editing a secret or `AUTH_ENABLED` in the dashboard will therefore survive future pushes.
 - Rotating `ADMIN_PIN` invalidates existing sessions.
+- Set a long random `SESSION_SECRET` in production (recommended). Without both `SESSION_SECRET` and `ADMIN_PIN`, non-local sign-in is refused by the server instead of falling back to a default secret (localhost/127.0.0.1 development still works without them).
+- Sessions are stateless: signing out (`POST /logout`, dashboard button) clears your browser's cookie, but a copied cookie remains valid until it expires (12 hours, or 30 days with "remember me") or the PIN rotates.
+- Login attempts are rate-limited (10 per IP and 60 global per 5-minute window) and fail open if storage is unavailable. Oversized request bodies are rejected before parsing (64 KB for login, 20 MiB for config saves), and config writes must be `application/json`.
+- A save carrying a stale config version (another tab saved first) is refused with `409` — reload to get the latest version before saving again.
+- If the stored config is ever corrupt, `/api/state` returns an explicit `CONFIG_CORRUPT` error instead of silently serving starter data. Restore the value with `npx wrangler kv key put config --binding GATEWAY --path <backup.json>` (add `--local` for local dev).
+- The Boxy editor's upstream modules are proxied under `/p/boxy-svg-editor/boxy/` (see `src/boxy-proxy.js`).
 
 ## Deploy
 

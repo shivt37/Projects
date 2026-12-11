@@ -5,8 +5,11 @@ keep_vars = true
 
 [[kv_namespaces]]
 binding = "GATEWAY"
-# Local development uses a local KV emulation. Replace with the real namespace ID before deploying.
+# Verify in the Cloudflare dashboard (Workers & Pages > KV) that this namespace id is the intended production namespace before deploying.
 id = "6440ae76eba24c96847425e0583f53d6"
+
+[observability]
+enabled = true
 
 [assets]
 directory = "./public"
