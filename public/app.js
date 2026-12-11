@@ -52,6 +52,12 @@ function setDialogStatus(message) {
   if (el) el.textContent = message;
 }
 
+document.addEventListener("click", (event) => {
+  const btn = event.target.closest?.(".info-btn");
+  document.querySelectorAll(".info-btn.show-tip").forEach((b) => { if (b !== btn) b.classList.remove("show-tip"); });
+  if (btn) btn.classList.toggle("show-tip");
+});
+
 function markDirty() {
   dirty = true;
   $("#save").classList.add("dirty");
@@ -757,6 +763,35 @@ if (!("closedBy" in HTMLDialogElement.prototype)) {
   }
 }
 
+/* Header more-actions menu */
+const moreBtn = $("#moreBtn");
+const moreMenu = $("#more-menu");
+function setMoreMenu(open) {
+  if (!moreBtn || !moreMenu) return;
+  moreMenu.hidden = !open;
+  moreBtn.setAttribute("aria-expanded", String(open));
+}
+function closeMoreMenu() { setMoreMenu(false); }
+moreBtn?.addEventListener("click", () => setMoreMenu(moreMenu.hidden));
+moreBtn?.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || moreMenu.hidden) return;
+  event.preventDefault();
+  closeMoreMenu();
+});
+moreMenu?.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  event.preventDefault();
+  closeMoreMenu();
+  moreBtn.focus();
+});
+document.addEventListener("click", (event) => {
+  if (!moreMenu || moreMenu.hidden) return;
+  if (!moreMenu.contains(event.target) && !moreBtn.contains(event.target)) closeMoreMenu();
+});
+for (const id of ["add-group", "add-project"]) {
+  document.getElementById(id)?.addEventListener("click", () => closeMoreMenu());
+}
+
 /* Accent selector */
 function applyAccent(hex) {
   const color = ACCENT_COLORS.find((entry) => entry.hex === hex) || ACCENT_COLORS[8];
@@ -787,7 +822,10 @@ function initAccent() {
   for (const color of ACCENT_COLORS) {
     const swatch = el("button", "swatch");
     swatch.type = "button";
-    swatch.style.background = color.hex;
+    const dot = el("span", "swatch-dot");
+    dot.style.background = color.hex;
+    dot.setAttribute("aria-hidden", "true");
+    swatch.append(dot, el("span", "swatch-name", color.name));
     swatch.dataset.hex = color.hex;
     swatch.title = color.name;
     swatch.setAttribute("role", "radio");
@@ -802,7 +840,7 @@ function initAccent() {
     swatch.addEventListener("keydown", (event) => {
       const items = [...grid.children];
       const index = items.indexOf(swatch);
-      const steps = { ArrowRight: 1, ArrowDown: 6, ArrowLeft: -1, ArrowUp: -6 };
+      const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
       let next = null;
       if (event.key in steps) next = (index + steps[event.key] + items.length) % items.length;
       else if (event.key === "Home") next = 0;
@@ -831,12 +869,14 @@ function initAccent() {
   button.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || popup.hidden) return;
     event.preventDefault();
+    event.stopPropagation();
     popup.hidden = true;
     button.setAttribute("aria-expanded", "false");
   });
   popup.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     event.preventDefault();
+    event.stopPropagation();
     popup.hidden = true;
     button.setAttribute("aria-expanded", "false");
     button.focus();

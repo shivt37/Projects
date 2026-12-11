@@ -28,26 +28,34 @@
     <div><h1 id="app-title">Projects Gateway</h1><p class="sub">Your projects, one place</p></div>
   </div>
   <div class="header-actions">
-    <button type="button" id="add-group" class="secondary" aria-label="Add group">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span>Group</span>
-    </button>
-    <button type="button" id="add-project" class="primary" aria-label="Add project">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span>Project</span>
-    </button>
     <button type="button" id="save" class="btn-save" aria-label="Save">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       <span>Save</span>
     </button>
-    <form method="POST" action="/logout" class="logout-form">
-      <button type="submit" class="secondary" aria-label="Sign out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 16 7 22 12"/><line x1="10" y1="12" x2="22" y2="12"/></svg><span>Sign out</span></button>
-    </form>
-    <div class="accent-popup-wrap">
-      <button type="button" id="accentBtn" class="btn-icon" title="Accent colour" aria-label="Accent colour" aria-expanded="false" aria-controls="accent-popup">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2a10 10 0 0 0 0 20c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.1 0-.8.7-1.5 1.5-1.5H16a6 6 0 0 0 6-6c0-5-4.5-9-10-9z"/></svg>
+    <div class="more-menu-wrap">
+      <button type="button" id="moreBtn" class="btn-icon" title="More actions" aria-label="More actions" aria-expanded="false" aria-controls="more-menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
-      <div class="accent-popup" id="accent-popup" role="radiogroup" aria-label="Accent colour" hidden></div>
+      <div class="more-menu" id="more-menu" hidden>
+        <button type="button" id="add-group" class="secondary menu-item" aria-label="Add group">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add group</span>
+        </button>
+        <button type="button" id="add-project" class="primary menu-item" aria-label="Add project">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Add project</span>
+        </button>
+        <form method="POST" action="/logout" class="logout-form">
+          <button type="submit" class="secondary menu-item" aria-label="Sign out"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 16 7 22 12"/><line x1="10" y1="12" x2="22" y2="12"/></svg><span>Sign out</span></button>
+        </form>
+        <div class="accent-popup-wrap">
+          <button type="button" id="accentBtn" class="btn-icon menu-item" title="Accent colour" aria-label="Accent colour" aria-expanded="false" aria-controls="accent-popup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="10.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="12.5" r="2.5"/><path d="M12 2a10 10 0 0 0 0 20c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.5-1.1-.3-.3-.5-.7-.5-1.1 0-.8.7-1.5 1.5-1.5H16a6 6 0 0 0 6-6c0-5-4.5-9-10-9z"/></svg>
+            <span>Accent colour</span>
+          </button>
+          <div class="accent-popup" id="accent-popup" role="radiogroup" aria-label="Accent colour" hidden></div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -80,7 +88,7 @@
   <h2 id="group-title">Add group</h2>
   <form id="group-form" method="dialog">
     <div class="field">
-      <label class="field-label" for="group-name">Group name <span aria-hidden="true">*</span></label>
+      <div class="field-label-row"><label class="field-label" for="group-name">Group name <span aria-hidden="true">*</span></label><button type="button" class="info-btn" data-tip="Sidebar group name, e.g. Work or Personal." aria-label="About: Group name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <span id="group-hint" class="hint">A short label for the sidebar.</span>
       <input type="text" id="group-name" name="group-name" maxlength="80" required aria-invalid="false" aria-describedby="group-hint" data-error="group-error">
       <div id="group-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Enter a group name.</div>
@@ -93,57 +101,57 @@
   <h2 id="project-title">Add project</h2>
   <form id="project-form" method="dialog">
     <div class="field">
-      <label class="field-label" for="p-name">Name <span aria-hidden="true">*</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-name">Name <span aria-hidden="true">*</span></label><button type="button" class="info-btn" data-tip="Card title. Any name you like." aria-label="About: Name"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <span id="p-name-hint" class="hint">Display name on the card.</span>
       <input type="text" id="p-name" name="name" maxlength="120" required aria-invalid="false" aria-describedby="p-name-hint" data-error="p-name-error" autofocus>
       <div id="p-name-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Enter a name.</div>
     </div>
     <div class="field">
-      <label class="field-label" for="p-slug">URL slug <span aria-hidden="true">*</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-slug">URL slug <span aria-hidden="true">*</span></label><button type="button" class="info-btn" data-tip="Web address ending, e.g. /p/my-tool. Lowercase letters, numbers, - or _. Must be unique." aria-label="About: URL slug"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <span id="p-slug-hint" class="hint">Lowercase letters, digits, hyphen or underscore. Opens at /p/&lt;slug&gt;.</span>
       <input type="text" id="p-slug" name="slug" maxlength="64" pattern="[a-z0-9][a-z0-9-_]{0,63}" required aria-invalid="false" aria-describedby="p-slug-hint" data-error="p-slug-error" spellcheck="false" autocapitalize="off" autocorrect="off">
       <div id="p-slug-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Use lowercase letters, digits, - or _.</div>
       <div id="p-slug-dup-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> That slug is already used by another project.</div>
     </div>
     <div class="field">
-      <label class="field-label" for="p-group">Group</label>
+      <div class="field-label-row"><label class="field-label" for="p-group">Group</label><button type="button" class="info-btn" data-tip="Sidebar group this project sits under." aria-label="About: Group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <select id="p-group" name="group"></select>
     </div>
     <fieldset>
-      <legend>Project type</legend>
+      <legend>Project type <button type="button" class="info-btn" data-tip="Hosted = files kept in this gateway. External = link to another website." aria-label="About: Project type"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></legend>
       <div class="choice-row">
         <label class="choice"><input type="radio" name="kind" value="repo" checked> Hosted in this repo</label>
         <label class="choice"><input type="radio" name="kind" value="external"> External link</label>
       </div>
     </fieldset>
     <div class="field" data-when="repo">
-      <label class="field-label" for="p-path">Project path (under public/) <span aria-hidden="true">*</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-path">Project path (under public/) <span aria-hidden="true">*</span></label><button type="button" class="info-btn tip-mid" data-tip="Folder or file inside public/, e.g. projects/my-app/ or projects/page.html. End folders with /." aria-label="About: Project path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <span id="p-path-hint" class="hint">Relative to public/, e.g. projects/site/ or projects/page.html.</span>
       <input type="text" id="p-path" name="assetPath" maxlength="500" required aria-invalid="false" aria-describedby="p-path-hint" data-error="p-path-error" spellcheck="false" autocapitalize="off" autocorrect="off">
       <div id="p-path-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Enter a repo path.</div>
     </div>
     <div class="field" id="p-entry-field">
-      <label class="field-label" for="p-entry">Entry file <span class="optional">(optional)</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-entry">Entry file <span class="optional">(optional)</span></label><button type="button" class="info-btn tip-mid" data-tip="Folders only: first page to open. Empty means index.html." aria-label="About: Entry file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <input type="text" id="p-entry" name="entry" maxlength="200" placeholder="index.html" spellcheck="false" autocapitalize="off" autocorrect="off" aria-invalid="false" data-error="p-entry-error">
       <div id="p-entry-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Entry path must not contain “..” segments.</div>
     </div>
     <div class="field" data-when="external">
-      <label class="field-label" for="p-url">External URL <span aria-hidden="true">*</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-url">External URL <span aria-hidden="true">*</span></label><button type="button" class="info-btn" data-tip="Full web address the card opens, e.g. https://example.com" aria-label="About: External URL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <span id="p-url-hint" class="hint">https://example.com</span>
       <input type="url" id="p-url" name="url" maxlength="2000" aria-invalid="false" aria-describedby="p-url-hint" data-error="p-url-error" spellcheck="false" autocapitalize="off" autocorrect="off">
       <div id="p-url-error" class="error-msg" hidden><span role="img" aria-label="Error">&#10006;</span> Enter a valid URL.</div>
     </div>
     <div class="field" data-when="repo">
-      <label class="field-label" for="p-extra-url">Extra link <span class="optional">(optional)</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-extra-url">Extra link <span class="optional">(optional)</span></label><button type="button" class="info-btn tip-mid" data-tip="Optional second link on hosted cards, e.g. the GitHub page." aria-label="About: Extra link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <input type="url" id="p-extra-url" name="extraUrl" maxlength="2000" placeholder="https://example.com">
     </div>
     <div class="field" data-when="repo">
-      <label class="field-label" for="p-link-label">Link label <span class="optional">(optional)</span></label>
+      <div class="field-label-row"><label class="field-label" for="p-link-label">Link label <span class="optional">(optional)</span></label><button type="button" class="info-btn tip-mid" data-tip="Text on the extra-link button. Empty shows Open link." aria-label="About: Link label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div>
       <input type="text" id="p-link-label" name="linkLabel" maxlength="80" placeholder="Open link">
     </div>
-    <div data-when="repo"><label class="check"><input type="checkbox" id="p-public" name="public"> Public — open without the gateway PIN</label></div>
+    <div data-when="repo"><div class="field-label-row"><label class="check"><input type="checkbox" id="p-public" name="public"> Public — open without the gateway PIN</label><button type="button" class="info-btn tip-end" data-tip="Anyone with the /p/ link can open this project with no PIN. The dashboard stays locked." aria-label="About: Public"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></div></div>
     <fieldset>
-      <legend>Icon</legend>
+      <legend>Icon <button type="button" class="info-btn" data-tip="Card picture: upload, link, or paste an SVG — or Random. Preview shows what saves." aria-label="About: Icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button></legend>
       <div class="choice-row">
         <label class="choice"><input type="radio" name="iconMode" value="upload"> Upload SVG</label>
         <label class="choice"><input type="radio" name="iconMode" value="url"> SVG link</label>
